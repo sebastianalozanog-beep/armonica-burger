@@ -13,10 +13,10 @@ export type CartItem = {
   key: string;
   productId: string;
   name: string;
-  variantLabel?: string | undefined;
+  variantLabel?: string;
   unitPrice: number;
   qty: number;
-  img?: string | undefined;
+  img?: string;
 };
 
 type CartContextValue = {
@@ -74,10 +74,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
           key,
           productId: product.id,
           name: product.name,
-          variantLabel: variant?.label,
+          ...(variant ? { variantLabel: variant.label } : {}),
           unitPrice,
           qty: 1,
-          img: product.img,
+          ...(product.img !== undefined ? { img: product.img } : {}),
         },
       ];
     });
