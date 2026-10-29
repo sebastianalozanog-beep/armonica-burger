@@ -13,10 +13,10 @@ export type CartItem = {
   key: string;
   productId: string;
   name: string;
-  variantLabel?: string;
+  variantLabel?: string | undefined;
   unitPrice: number;
   qty: number;
-  img?: string;
+  img?: string | undefined;
 };
 
 type CartContextValue = {
