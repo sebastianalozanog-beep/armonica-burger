@@ -1,9 +1,20 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import portada from "@/assets/portada.mp4.asset.json";
 import fondo from "@/assets/fondo.jpeg.asset.json";
-import clasica from "@/assets/Clasica.png.asset.json";
-import tropico from "@/assets/Tropico.png.asset.json";
-import soprana from "@/assets/Soprana.png.asset.json";
+import { CartProvider, useCart } from "@/lib/cart";
+import { CartDrawer } from "@/components/CartDrawer";
+import {
+  catalog,
+  extras,
+  formatPrice,
+  INSTAGRAM_URL,
+  TIKTOK_URL,
+  MAPS_URL,
+  MAPS_EMBED_URL,
+  type Category as CategoryData,
+  type Product,
+} from "@/data/catalog";
 
 const TITLE = "Armónica Burguer — Burgers Done Different";
 const DESC =
@@ -24,52 +35,17 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const INSTAGRAM = "https://www.instagram.com/armonicaburguer?stkn=MWZ6NGp0MjBsZGU0OA==";
-const TIKTOK = "https://www.tiktok.com/@armonica.burguer?_r=1&_t=ZS-99xpOeoXB5Q";
+function ProductCard({ p, kind }: { p: Product; kind: string }) {
+  const { addItem } = useCart();
+  const [variantId, setVariantId] = useState(p.variants?.[0]?.id);
+  const variant = p.variants?.find((v) => v.id === variantId);
+  const price = variant?.price ?? p.price;
 
-type Product = {
-  name: string;
-  price: string;
-  desc: string;
-  tag?: string;
-  img?: string;
-  featured?: boolean;
-  note?: string;
-};
-
-const burgers: Product[] = [
-  { name: "CLÁSICA", price: "$20.000", tag: "LA DE SIEMPRE", img: clasica.url, featured: true, desc: "Pan, blend de carne, queso, tocineta, vegetales, cebolla encurtida, salsas." },
-  { name: "DORADA", price: "$23.000", tag: "FULL CRUNCH", desc: "Pan, blend de carne, aros de cebolla dorados, doble queso, tocineta, vegetales, salsas." },
-  { name: "TROPICO", price: "$23.000", tag: "DULCE Y SALVAJE", img: tropico.url, desc: "Pan, blend de carne, jugosa piña glaseada en salsa de pimienta, queso, tocineta, vegetales, cebolla encurtida, salsas." },
-  { name: "SOPRANA", price: "$25.000", tag: "FAVORITA DE LA CASA", img: soprana.url, featured: true, desc: "Pan, blend de carne, pecho de res en birria, queso, vegetales, cebolla encurtida, salsas." },
-  { name: "OLIVA", price: "$25.000", tag: "DOBLE PROTEÍNA", desc: "Pan, blend de pollo apanado, pecho de res en birria, queso, tocineta, vegetales, cebolla encurtida, salsas." },
-  { name: "TRADICIONAL", price: "$28.000", desc: "Pan, blend de carne, pecho de res en birria, huevito frito, platanito maduro, queso, tocineta, vegetales, cebolla encurtida, salsas." },
-  { name: "BRUTAL", price: "$28.000", tag: "SIN MODERACIÓN", desc: "Pan, blend de carne, costilla de cerdo ahumada, triple queso, tocineta, vegetales, cebolla encurtida, salsas." },
-  { name: "CARNÍVORA", price: "$28.000", desc: "Doble proteína mixta: blend de carne, blend de pollo apanado, tocineta...", note: "Opción triple carne: $33.000" },
-];
-
-const desgranados: Product[] = [
-  { name: "CLÁSICO", price: "$15.000", desc: "Papitas salteadas, opción chorizo o salchicha, queso y salsas." },
-  { name: "NATIVO", price: "$25.000", desc: "Papitas salteadas, opción chorizo o salchicha, pecho de res en birria, maíz tierno, madurito, tocineta, queso y salsas." },
-  { name: "SALVAJE", price: "$28.000", desc: "Papitas salteadas, opción chorizo o salchicha, costilla de cerdo ahumada, aros de cebolla, tocineta, queso y salsas." },
-  { name: "ARMÓNICO", price: "$38.000", tag: "PARA DOS", desc: "Papitas salteadas, doble chorizo o salchicha, doble pecho de res en birria, costilla de cerdo ahumada, doble tocineta, maíz tierno, maduro, queso y salsas." },
-];
-
-const patacones: Product[] = [
-  { name: "SUPREMO", price: "$26.000", desc: "Patacona, pecho de res en birria, maíz tierno, queso, tocineta, rípido." },
-  { name: "PICANTE", price: "$26.000", desc: "Patacona, pecho de res en birria, maíz tierno, queso, jalapeño, rípido, tocineta." },
-];
-
-const perritos: Product[] = [
-  { name: "CLÁSICO", price: "$11.000", desc: "Pan, salchicha, cebolla encurtida, queso y salsas." },
-];
-
-function ProductCard({ p, alt }: { p: Product; alt: string }) {
   return (
     <article className={`product-card${p.featured ? " product-featured" : ""}`}>
       <div className={`product-image${p.img ? "" : " product-no-image"}`}>
         {p.img ? (
-          <img src={p.img} alt={alt} loading="lazy" />
+          <img src={p.img} alt={`${kind} ${p.name.charAt(0) + p.name.slice(1).toLowerCase()}`} loading="lazy" />
         ) : (
           <span className="placeholder-word">
             {p.name}
@@ -81,51 +57,106 @@ function ProductCard({ p, alt }: { p: Product; alt: string }) {
       <div className="product-info">
         <div className="product-title-row">
           <h4>{p.name}</h4>
-          <span className="product-price">{p.price}</span>
+          <span className="product-price">{formatPrice(price)}</span>
         </div>
         <p>{p.desc}</p>
         {p.note && <p className="product-note">{p.note}</p>}
+        {p.variants && (
+          <div className="variant-picker" role="radiogroup" aria-label={`Variante de ${p.name}`}>
+            {p.variants.map((v) => (
+              <button
+                key={v.id}
+                className={variantId === v.id ? "active" : ""}
+                onClick={() => setVariantId(v.id)}
+              >
+                {v.label} · {formatPrice(v.price)}
+              </button>
+            ))}
+          </div>
+        )}
+        <button className="add-btn" onClick={() => addItem(p, variant)}>
+          AGREGAR <span>+</span>
+        </button>
       </div>
     </article>
   );
 }
 
-function Category({
-  num, title, sub, items, dark, kind, children,
-}: {
-  num: string; title: string; sub: string; items: Product[]; dark?: boolean; kind: string; children?: React.ReactNode;
-}) {
+function Category({ cat }: { cat: CategoryData }) {
+  const products = cat.products.filter((p) => p.active);
   return (
-    <section className={`menu-section${dark ? " category-dark" : ""}`}>
+    <section className={`menu-section${cat.dark ? " category-dark" : ""}`}>
       <div className="category-heading">
         <div>
-          <span className="category-number">{num}</span>
-          <h3>{title}</h3>
+          <span className="category-number">{cat.num}</span>
+          <h3>{cat.title}</h3>
         </div>
-        <p>{sub}</p>
+        <p>{cat.sub}</p>
       </div>
       <div className="product-grid">
-        {items.map((p) => (
-          <ProductCard key={p.name} p={p} alt={`${kind} ${p.name.charAt(0) + p.name.slice(1).toLowerCase()}`} />
+        {products.map((p) => (
+          <ProductCard key={p.id} p={p} kind={cat.kind} />
         ))}
       </div>
-      {children}
+      {cat.id === "perritos" && <Extras />}
     </section>
   );
 }
 
-function Index() {
+function Extras() {
+  const { addItem } = useCart();
+  return (
+    <div className="toppings">
+      <p className="eyebrow">PERSONALIZA TU ANTOJO</p>
+      <h3>
+        EXTRAS<span>.</span>
+      </h3>
+      {extras.map((extra) => (
+        <div className="topping-row" key={extra.id}>
+          <span>{extra.name}</span>
+          <span>{formatPrice(extra.price)}</span>
+          <button className="add-btn add-btn-small" onClick={() => addItem(extra)}>
+            AGREGAR <span>+</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CartButton() {
+  const { count, setOpen } = useCart();
+  return (
+    <button className="cart-button" onClick={() => setOpen(true)} aria-label="Abrir tu pedido">
+      CARRITO <span className="cart-count">{count}</span>
+    </button>
+  );
+}
+
+function CartFab() {
+  const { count, setOpen } = useCart();
+  if (count === 0) return null;
+  return (
+    <button className="cart-fab" onClick={() => setOpen(true)} aria-label="Ver tu pedido">
+      VER PEDIDO <span className="cart-count">{count}</span>
+    </button>
+  );
+}
+
+function Page() {
   const marquee = ["BUENAS BURGERS", "CERO ABURRIMIENTO", "MUCHO SABOR"];
   return (
     <>
       <header className="header">
-        <a href="#inicio" className="logo">ARMÓNICA<span>®</span></a>
+        <a href="#inicio" className="logo">
+          ARMÓNICA<span>®</span>
+        </a>
         <nav className="nav">
           <a href="#historia">NOSOTROS</a>
           <a href="#menu">EL MENÚ</a>
           <a href="#redes">REDES</a>
         </nav>
-        <a className="header-cta" href="#ubicacion">ENCUÉNTRANOS <span>↗</span></a>
+        <CartButton />
       </header>
 
       <main>
@@ -137,11 +168,21 @@ function Index() {
           <div className="hero-content">
             <p className="eyebrow hero-eyebrow">NO SOMOS UNA HAMBURGUESERÍA MÁS</p>
             <h1>
-              BURGERS<span>.</span><br />DONE<br />DIFFERENT<span>.</span>
+              BURGERS<span>.</span>
+              <br />
+              DONE
+              <br />
+              DIFFERENT<span>.</span>
             </h1>
             <div className="hero-bottom">
-              <p>Sabores sin libreto.<br />Antojos sin disculpas.</p>
-              <a href="#menu" className="button button-light">DESCUBRE EL MENÚ <span>↓</span></a>
+              <p>
+                Sabores sin libreto.
+                <br />
+                Antojos sin disculpas.
+              </p>
+              <a href="#menu" className="button button-light">
+                DESCUBRE EL MENÚ <span>↓</span>
+              </a>
             </div>
           </div>
           <div className="hero-index">IBAGUÉ · COLOMBIA</div>
@@ -152,7 +193,8 @@ function Index() {
           <div className="marquee-track">
             {[...marquee, ...marquee].map((m, i) => (
               <span key={i} style={{ display: "contents" }}>
-                <span>{m}</span><b>✳</b>
+                <span>{m}</span>
+                <b>✳</b>
               </span>
             ))}
           </div>
@@ -167,12 +209,25 @@ function Index() {
             <div className="story-copy">
               <p className="eyebrow">UNA DECLARACIÓN DE INTENCIONES</p>
               <h2>
-                PARECEMOS<br />CUALQUIER<br /><span>MARICADA</span><br />MENOS UNA<br />HAMBURGUESERÍA.
+                PARECEMOS
+                <br />
+                CUALQUIER
+                <br />
+                <span>MARICADA</span>
+                <br />
+                MENOS UNA
+                <br />
+                HAMBURGUESERÍA.
               </h2>
               <p className="story-signature">Gracias a Dios.</p>
             </div>
             <div className="story-image-wrap">
-              <img src={fondo.url} alt="El universo de Armónica Burguer" className="story-image" loading="lazy" />
+              <img
+                src={fondo.url}
+                alt="El universo de Armónica Burguer"
+                className="story-image"
+                loading="lazy"
+              />
               <div className="image-stamp">
                 <span>ARMÓNICA</span>
                 <span>NO RULES, JUST FLAVOR.</span>
@@ -184,49 +239,34 @@ function Index() {
         <section className="menu-intro" id="menu">
           <div>
             <p className="eyebrow">02 / AQUÍ SE VIENE A COMER</p>
-            <h2>EL ANTOJO<br />NO NEGOCIA<span>.</span></h2>
+            <h2>
+              EL ANTOJO
+              <br />
+              NO NEGOCIA<span>.</span>
+            </h2>
           </div>
           <p>
-            Recetas con personalidad, combinaciones sin miedo y sabores que no necesitan presentación.
-            Elige tu próximo problema favorito.
+            Recetas con personalidad, combinaciones sin miedo y sabores que no necesitan
+            presentación. Elige tu próximo problema favorito.
           </p>
         </section>
 
-        <Category num="01" title="HAMBURGUESAS" sub="Todas vienen con papitas salteadas." items={burgers} kind="Hamburguesa" />
-        <Category num="02" title="DESGRANADOS" sub="Para comer solo. O para compartir. Tú verás." items={desgranados} dark kind="Desgranado" />
-        <Category num="03" title="PATACONES" sub="El plátano también juega en primera." items={patacones} kind="Patacón" />
-        <Category num="04" title="PERRITOS" sub="Un clásico nunca falla." items={perritos} dark kind="Perrito">
-          <div className="toppings">
-            <p className="eyebrow">PERSONALIZA TU ANTOJO</p>
-            <h3>EXTRAS<span>.</span></h3>
-            {["jalapeño", "maíz", "madurito"].map((t) => (
-              <div className="topping-row" key={t}>
-                <span>Topping de {t}</span>
-                <span>$2.000</span>
-              </div>
-            ))}
-          </div>
-        </Category>
-
-        <section className="order-section">
-          <p className="eyebrow">05 / SE TE HIZO AGUA LA BOCA</p>
-          <h2>MENOS MIRAR.<br /><span>MÁS COMER.</span></h2>
-          <p>Ya sabes qué quieres. Ahora ve por ello.</p>
-          <a className="button button-dark" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-            HAZ TU PEDIDO <span>↗</span>
-          </a>
-          <small>Consulta disponibilidad y opciones de pedido por nuestros canales.</small>
-        </section>
+        {catalog.map((cat) => (
+          <Category key={cat.id} cat={cat} />
+        ))}
 
         <section className="location-section" id="ubicacion">
           <div className="location-content">
             <p className="eyebrow">VISÍTANOS</p>
-            <h2>El sabor que buscas, <span>más cerca de ti.</span></h2>
+            <h2>
+              El sabor que buscas, <span>más cerca de ti.</span>
+            </h2>
             <p className="location-description">
-              Ven a disfrutar la experiencia Armónica Burguer. Te esperamos con hamburguesas llenas de sabor y mucho carácter.
+              Ven a disfrutar la experiencia Armónica Burguer. Te esperamos con hamburguesas
+              llenas de sabor y mucho carácter.
             </p>
             <a
-              href="https://www.google.com/maps/dir/?api=1&destination=4.4365064,-75.2038233&destination_place_id=ChIJ86O_Z2_FOI4RgGGznciQ0iI"
+              href={MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="location-button"
@@ -238,7 +278,7 @@ function Index() {
           </div>
           <div className="location-map">
             <iframe
-              src="https://maps.google.com/maps?q=4.4365064,-75.2038233&z=16&output=embed"
+              src={MAPS_EMBED_URL}
               title="Ubicación de Armónica Burguer en Google Maps"
               width="100%"
               height="100%"
@@ -253,18 +293,35 @@ function Index() {
 
       <footer className="footer" id="redes">
         <div className="footer-main">
-          <a href="#inicio" className="footer-logo">ARMÓNICA<span>®</span></a>
+          <a href="#inicio" className="footer-logo">
+            ARMÓNICA<span>®</span>
+          </a>
           <p>BURGERS. DONE DIFFERENT.</p>
         </div>
         <div className="footer-links">
-          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a>
-          <a href={TIKTOK} target="_blank" rel="noopener noreferrer">TIKTOK ↗</a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            INSTAGRAM ↗
+          </a>
+          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
+            TIKTOK ↗
+          </a>
         </div>
         <div className="footer-bottom">
           <span>ARMÓNICA BURGUER · IBAGUE, COLOMBIA</span>
           <a href="#inicio">VOLVER ARRIBA ↑</a>
         </div>
       </footer>
+
+      <CartFab />
+      <CartDrawer />
     </>
+  );
+}
+
+function Index() {
+  return (
+    <CartProvider>
+      <Page />
+    </CartProvider>
   );
 }
