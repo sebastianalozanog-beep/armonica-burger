@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { catalog, extras, DELIVERY_FEES, PAYMENT_METHODS } from "@/data/catalog";
+import { catalog, extras, DELIVERY_FEES, PAYMENT_METHODS, WHATSAPP_NUMBER, INSTAGRAM_URL, MAPS_URL } from "@/data/catalog";
 
 const products = catalog.flatMap((c) => c.products);
 const byId = (id: string) => products.find((p) => p.id === id);
 
 describe("catálogo Armónica Burguer", () => {
+  it("dirige los pedidos al WhatsApp indicado", () => {
+    expect(WHATSAPP_NUMBER).toBe("573102998398");
+  });
+
+  it("conserva el destino exacto de Instagram", () => {
+    expect(INSTAGRAM_URL).toBe("https://www.instagram.com/armonicaburguer?stkn=MWZ6NGp0MjBsZGU0OA==");
+  });
+
+  it("usa el destino exacto de navegación de Google Maps", () => {
+    expect(MAPS_URL).toBe("https://www.google.com/maps/dir/?api=1&destination=4.4365064%2C-75.2038233");
+  });
+
   it("tiene los precios oficiales de las hamburguesas", () => {
     expect(byId("clasica")?.price).toBe(20000);
     expect(byId("dorada")?.price).toBe(23000);

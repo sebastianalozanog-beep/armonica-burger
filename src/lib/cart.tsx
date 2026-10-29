@@ -74,10 +74,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
           key,
           productId: product.id,
           name: product.name,
-          variantLabel: variant?.label,
+          ...(variant ? { variantLabel: variant.label } : {}),
           unitPrice,
           qty: 1,
-          img: product.img,
+          ...(product.img !== undefined ? { img: product.img } : {}),
         },
       ];
     });
