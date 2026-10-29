@@ -1,0 +1,6 @@
+[
+ {"capability":"code","source":"static index.html + style.css","outcome":"migrate","status":"verified-pending","next_action":"none"},
+ {"capability":"assets","source":"IMAGENES/","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"schema/records/auth","source":"none (static site)","outcome":"not applicable","status":"n/a","next_action":"none"},
+ {"capability":"external links","source":"Instagram, TikTok, Google Maps embed","outcome":"preserve","status":"done","next_action":"none"}
+]
