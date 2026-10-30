@@ -82,8 +82,8 @@ function ProductCard({
         id: extra.id,
         name: extra.name,
         price: extra.price,
-        img: extra.img,
         qty: selectedToppings[extra.id],
+        ...(extra.img !== undefined ? { img: extra.img } : {}),
       }));
 
     addCustomizedHotDog(p, toppings);
