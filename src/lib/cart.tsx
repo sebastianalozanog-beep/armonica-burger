@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -9,14 +10,24 @@ import {
 } from "react";
 import type { Product, ProductVariant } from "@/data/catalog";
 
+export type CartTopping = {
+  id: string;
+  name: string;
+  price: number;
+  img?: string;
+  qty: number;
+};
+
 export type CartItem = {
   key: string;
   productId: string;
   name: string;
   variantLabel?: string;
   unitPrice: number;
+  basePrice: number;
   qty: number;
   img?: string;
+  toppings?: CartTopping[];
 };
 
 type CartContextValue = {
@@ -26,6 +37,7 @@ type CartContextValue = {
   isOpen: boolean;
   setOpen: (open: boolean) => void;
   addItem: (product: Product, variant?: ProductVariant) => void;
+  addCustomizedHotDog: (product: Product, toppings: CartTopping[]) => void;
   setQty: (key: string, qty: number) => void;
   removeItem: (key: string) => void;
   clear: () => void;
@@ -39,7 +51,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setOpen] = useState(false);
 
-  // Cargar carrito guardado solo en el cliente (evita mismatch de SSR).
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -48,7 +59,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(parsed)) setItems(parsed);
       }
     } catch {
-      // almacenamiento no disponible: el carrito vive solo en memoria
+      // El carrito continúa funcionando en memoria.
     }
   }, []);
 
@@ -56,18 +67,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
-      // ignorar errores de escritura
+      // Ignorar errores de almacenamiento.
     }
   }, [items]);
 
   const addItem = useCallback((product: Product, variant?: ProductVariant) => {
     const unitPrice = variant?.price ?? product.price;
     const key = variant ? `${product.id}:${variant.id}` : product.id;
+
     setItems((prev) => {
       const existing = prev.find((i) => i.key === key);
+
       if (existing) {
-        return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i));
+        return prev.map((i) =>
+          i.key === key ? { ...i, qty: i.qty + 1 } : i,
+        );
       }
+
       return [
         ...prev,
         {
@@ -76,13 +92,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
           name: product.name,
           ...(variant ? { variantLabel: variant.label } : {}),
           unitPrice,
+          basePrice: unitPrice,
           qty: 1,
           ...(product.img !== undefined ? { img: product.img } : {}),
         },
       ];
     });
+
     setOpen(true);
   }, []);
+
+  const addCustomizedHotDog = useCallback(
+    (product: Product, toppings: CartTopping[]) => {
+      const selectedToppings = toppings
+        .filter((topping) => topping.qty > 0)
+        .map((topping) => ({ ...topping }));
+
+      const basePrice = product.price;
+      const toppingsPrice = selectedToppings.reduce(
+        (total, topping) => total + topping.price * topping.qty,
+        0,
+      );
+
+      const key = `${product.id}:${Date.now()}:${Math.random()
+        .toString(36)
+        .slice(2, 8)}`;
+
+      setItems((prev) => [
+        ...prev,
+        {
+          key,
+          productId: product.id,
+          name: product.name,
+          basePrice,
+          unitPrice: basePrice + toppingsPrice,
+          qty: 1,
+          ...(product.img !== undefined ? { img: product.img } : {}),
+          toppings: selectedToppings,
+        },
+      ]);
+
+      setOpen(true);
+    },
+    [],
+  );
 
   const setQty = useCallback((key: string, qty: number) => {
     setItems((prev) =>
@@ -92,23 +145,55 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const removeItem = useCallback((key: string) => {
-    setItems((prev) => prev.filter((i) => i.key !== key));
-  }, []);
+  const removeItem = useCallback(
+    (key: string) => setItems((prev) => prev.filter((i) => i.key !== key)),
+    [],
+  );
 
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo<CartContextValue>(() => {
-    const count = items.reduce((acc, i) => acc + i.qty, 0);
-    const subtotal = items.reduce((acc, i) => acc + i.qty * i.unitPrice, 0);
-    return { items, count, subtotal, isOpen, setOpen, addItem, setQty, removeItem, clear };
-  }, [items, isOpen, addItem, setQty, removeItem, clear]);
+    const count = items.reduce((acc, item) => acc + item.qty, 0);
+    const subtotal = items.reduce(
+      (acc, item) => acc + item.qty * item.unitPrice,
+      0,
+    );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+    return {
+      items,
+      count,
+      subtotal,
+      isOpen,
+      setOpen,
+      addItem,
+      addCustomizedHotDog,
+      setQty,
+      removeItem,
+      clear,
+    };
+  }, [
+    items,
+    isOpen,
+    addItem,
+    addCustomizedHotDog,
+    setQty,
+    removeItem,
+    clear,
+  ]);
+
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+    </CartContext.Provider>
+  );
 }
 
 export function useCart(): CartContextValue {
   const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart debe usarse dentro de <CartProvider>");
+
+  if (!ctx) {
+    throw new Error("useCart debe usarse dentro de <CartProvider>");
+  }
+
   return ctx;
 }

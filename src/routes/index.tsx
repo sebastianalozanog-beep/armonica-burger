@@ -1,7 +1,6 @@
+
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import portada from "@/assets/portada.mp4.asset.json";
-import fondo from "@/assets/fondo.jpeg.asset.json";
 import { CartProvider, useCart } from "@/lib/cart";
 import { CartDrawer } from "@/components/CartDrawer";
 import {
@@ -15,6 +14,9 @@ import {
   type Category as CategoryData,
   type Product,
 } from "@/data/catalog";
+
+const portada = "/PORTADA.mp4";
+const fondo = "/fondo.jpeg";
 
 const TITLE = "Armónica Burguer — Burgers Done Different";
 const DESC =
@@ -35,55 +37,368 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function ProductCard({ p, kind }: { p: Product; kind: string }) {
-  const { addItem } = useCart();
+function ProductCard({
+  p,
+  kind,
+  isHotDog = false,
+}: {
+  p: Product;
+  kind: string;
+  isHotDog?: boolean;
+}) {
+  const { addItem, addCustomizedHotDog } = useCart();
+
   const [variantId, setVariantId] = useState(p.variants?.[0]?.id);
+  const [customizerOpen, setCustomizerOpen] = useState(false);
+  const [selectedToppings, setSelectedToppings] = useState<Record<string, number>>({});
+
   const variant = p.variants?.find((v) => v.id === variantId);
   const price = variant?.price ?? p.price;
 
+  const toppingsTotal = extras.reduce(
+    (total, extra) =>
+      total + extra.price * (selectedToppings[extra.id] || 0),
+    0,
+  );
+
+  const finalPrice = price + toppingsTotal;
+
+  const changeTopping = (id: string, amount: number) => {
+    setSelectedToppings((previous) => {
+      const current = previous[id] || 0;
+      const next = Math.max(0, current + amount);
+
+      return {
+        ...previous,
+        [id]: next,
+      };
+    });
+  };
+
+  const confirmHotDog = () => {
+    const toppings = extras
+      .filter((extra) => (selectedToppings[extra.id] || 0) > 0)
+      .map((extra) => ({
+        id: extra.id,
+        name: extra.name,
+        price: extra.price,
+        img: extra.img,
+        qty: selectedToppings[extra.id],
+      }));
+
+    addCustomizedHotDog(p, toppings);
+
+    setSelectedToppings({});
+    setCustomizerOpen(false);
+  };
+
+  const handleAdd = () => {
+    if (isHotDog) {
+      setCustomizerOpen(true);
+    } else {
+      addItem(p, variant);
+    }
+  };
+
   return (
-    <article className={`product-card${p.featured ? " product-featured" : ""}`}>
-      <div className={`product-image${p.img ? "" : " product-no-image"}`}>
-        {p.img ? (
-          <img src={p.img} alt={`${kind} ${p.name.charAt(0) + p.name.slice(1).toLowerCase()}`} loading="lazy" />
-        ) : (
-          <span className="placeholder-word">
-            {p.name}
-            <span>®</span>
-          </span>
-        )}
-        {p.tag && <span className="product-tag">{p.tag}</span>}
-      </div>
-      <div className="product-info">
-        <div className="product-title-row">
-          <h4>{p.name}</h4>
-          <span className="product-price">{formatPrice(price)}</span>
+    <>
+      <article className={`product-card${p.featured ? " product-featured" : ""}`}>
+        <div className={`product-image${p.img ? "" : " product-no-image"}`}>
+          {p.img ? (
+            <img
+              src={p.img}
+              alt={`${kind} ${p.name.charAt(0) + p.name.slice(1).toLowerCase()}`}
+              loading="lazy"
+            />
+          ) : (
+            <span className="placeholder-word">
+              {p.name}
+              <span>®</span>
+            </span>
+          )}
+
+          {p.tag && <span className="product-tag">{p.tag}</span>}
         </div>
-        <p>{p.desc}</p>
-        {p.note && <p className="product-note">{p.note}</p>}
-        {p.variants && (
-          <div className="variant-picker" role="radiogroup" aria-label={`Variante de ${p.name}`}>
-            {p.variants.map((v) => (
-              <button
-                key={v.id}
-                className={variantId === v.id ? "active" : ""}
-                onClick={() => setVariantId(v.id)}
-              >
-                {v.label} · {formatPrice(v.price)}
-              </button>
-            ))}
+
+        <div className="product-info">
+          <div className="product-title-row">
+            <h4>{p.name}</h4>
+            <span className="product-price">{formatPrice(price)}</span>
           </div>
-        )}
-        <button className="add-btn" onClick={() => addItem(p, variant)}>
-          AGREGAR <span>+</span>
-        </button>
-      </div>
-    </article>
+
+          <p>{p.desc}</p>
+
+          {p.note && <p className="product-note">{p.note}</p>}
+
+          {p.variants && (
+            <div
+              className="variant-picker"
+              role="radiogroup"
+              aria-label={`Variante de ${p.name}`}
+            >
+              {p.variants.map((v) => (
+                <button
+                  key={v.id}
+                  className={variantId === v.id ? "active" : ""}
+                  onClick={() => setVariantId(v.id)}
+                >
+                  {v.label} · {formatPrice(v.price)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <button className="add-btn" onClick={handleAdd}>
+            {isHotDog ? "PERSONALIZAR" : "AGREGAR"} <span>+</span>
+          </button>
+        </div>
+      </article>
+
+      {customizerOpen && isHotDog && (
+        <div
+          className="hotdog-modal-overlay"
+          onClick={() => setCustomizerOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 10000,
+            background: "rgba(0,0,0,0.78)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            className="hotdog-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Personaliza tu perro caliente"
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              background: "#f7f1e7",
+              color: "#211f1b",
+              width: "100%",
+              maxWidth: "520px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+              padding: "26px",
+              borderRadius: "8px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "12px",
+              }}
+            >
+              <div>
+                <p className="eyebrow">PERSONALIZA TU ANTOJO</p>
+                <h3 style={{ fontSize: "25px", margin: "8px 0" }}>
+                  {p.name}
+                </h3>
+              </div>
+
+              <button
+                onClick={() => setCustomizerOpen(false)}
+                aria-label="Cerrar personalizador"
+                style={{
+                  border: "1px solid #ccc",
+                  background: "transparent",
+                  padding: "8px 12px",
+                  cursor: "pointer",
+                  fontSize: "20px",
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <p style={{ margin: "8px 0 20px", color: "#68645c" }}>
+              Selecciona los ingredientes adicionales que quieras. Puedes
+              elegir varios y ajustar sus cantidades.
+            </p>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+              }}
+            >
+              {extras.map((extra) => {
+                const quantity = selectedToppings[extra.id] || 0;
+
+                return (
+                  <div
+                    key={extra.id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "12px",
+                      padding: "12px",
+                      border: "1px solid #ddd5c8",
+                      borderRadius: "6px",
+                      background: quantity > 0 ? "#e9e5d9" : "#fffdf9",
+                    }}
+                  >
+                    {extra.img && (
+                      <img
+                        src={extra.img}
+                        alt={extra.name}
+                        style={{
+                          width: "54px",
+                          height: "54px",
+                          objectFit: "cover",
+                          borderRadius: "5px",
+                        }}
+                      />
+                    )}
+
+                    <div style={{ flex: 1 }}>
+                      <strong>{extra.name}</strong>
+                      <div
+                        style={{
+                          fontSize: "13px",
+                          color: "#68645c",
+                          marginTop: "4px",
+                        }}
+                      >
+                        {formatPrice(extra.price)} adicional
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "12px",
+                      }}
+                    >
+                      <button
+                        onClick={() => changeTopping(extra.id, -1)}
+                        disabled={quantity === 0}
+                        aria-label={`Quitar ${extra.name}`}
+                        style={{
+                          width: "30px",
+                          height: "30px",
+                          border: "1px solid #bbb",
+                          background: "transparent",
+                          cursor: quantity === 0 ? "not-allowed" : "pointer",
+                        }}
+                      >
+                        −
+                      </button>
+
+                      <span
+                        style={{
+                          minWidth: "14px",
+                          textAlign: "center",
+                          fontWeight: 700,
+                        }}
+                      >
+                        {quantity}
+                      </span>
+
+                      <button
+                        onClick={() => changeTopping(extra.id, 1)}
+                        aria-label={`Agregar ${extra.name}`}
+                        style={{
+                          width: "30px",
+                          height: "30px",
+                          border: "1px solid #bbb",
+                          background: "transparent",
+                          cursor: "pointer",
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div
+              style={{
+                borderTop: "1px solid #d8d0c4",
+                marginTop: "22px",
+                paddingTop: "18px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginBottom: "10px",
+                }}
+              >
+                <span>Perro caliente</span>
+                <span>{formatPrice(price)}</span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginBottom: "14px",
+                }}
+              >
+                <span>Ingredientes adicionales</span>
+                <span>{formatPrice(toppingsTotal)}</span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  fontSize: "20px",
+                  fontWeight: 800,
+                }}
+              >
+                <span>Total</span>
+                <span>{formatPrice(finalPrice)}</span>
+              </div>
+
+              <button
+                className="add-btn"
+                onClick={confirmHotDog}
+                style={{
+                  width: "100%",
+                  marginTop: "18px",
+                  cursor: "pointer",
+                }}
+              >
+                AGREGAR AL PEDIDO <span>+</span>
+              </button>
+
+              <button
+                onClick={() => setCustomizerOpen(false)}
+                style={{
+                  width: "100%",
+                  marginTop: "10px",
+                  padding: "12px",
+                  border: "1px solid #ccc",
+                  background: "transparent",
+                  cursor: "pointer",
+                }}
+              >
+                CANCELAR
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
 function Category({ cat }: { cat: CategoryData }) {
   const products = cat.products.filter((p) => p.active);
+
   return (
     <section className={`menu-section${cat.dark ? " category-dark" : ""}`}>
       <div className="category-heading">
@@ -91,43 +406,33 @@ function Category({ cat }: { cat: CategoryData }) {
           <span className="category-number">{cat.num}</span>
           <h3>{cat.title}</h3>
         </div>
+
         <p>{cat.sub}</p>
       </div>
+
       <div className="product-grid">
         {products.map((p) => (
-          <ProductCard key={p.id} p={p} kind={cat.kind} />
+          <ProductCard
+            key={p.id}
+            p={p}
+            kind={cat.kind}
+            isHotDog={cat.id === "perritos"}
+          />
         ))}
       </div>
-      {cat.id === "perritos" && <Extras />}
     </section>
-  );
-}
-
-function Extras() {
-  const { addItem } = useCart();
-  return (
-    <div className="toppings">
-      <p className="eyebrow">PERSONALIZA TU ANTOJO</p>
-      <h3>
-        EXTRAS<span>.</span>
-      </h3>
-      {extras.map((extra) => (
-        <div className="topping-row" key={extra.id}>
-          <span>{extra.name}</span>
-          <span>{formatPrice(extra.price)}</span>
-          <button className="add-btn add-btn-small" onClick={() => addItem(extra)}>
-            AGREGAR <span>+</span>
-          </button>
-        </div>
-      ))}
-    </div>
   );
 }
 
 function CartButton() {
   const { count, setOpen } = useCart();
+
   return (
-    <button className="cart-button" onClick={() => setOpen(true)} aria-label="Abrir tu pedido">
+    <button
+      className="cart-button"
+      onClick={() => setOpen(true)}
+      aria-label="Abrir tu pedido"
+    >
       CARRITO <span className="cart-count">{count}</span>
     </button>
   );
@@ -135,9 +440,15 @@ function CartButton() {
 
 function CartFab() {
   const { count, setOpen } = useCart();
+
   if (count === 0) return null;
+
   return (
-    <button className="cart-fab" onClick={() => setOpen(true)} aria-label="Ver tu pedido">
+    <button
+      className="cart-fab"
+      onClick={() => setOpen(true)}
+      aria-label="Ver tu pedido"
+    >
       VER PEDIDO <span className="cart-count">{count}</span>
     </button>
   );
@@ -145,28 +456,36 @@ function CartFab() {
 
 function Page() {
   const marquee = ["BUENAS BURGERS", "CERO ABURRIMIENTO", "MUCHO SABOR"];
+
   return (
     <>
       <header className="header">
         <a href="#inicio" className="logo">
           ARMÓNICA<span>®</span>
         </a>
+
         <nav className="nav">
           <a href="#historia">NOSOTROS</a>
           <a href="#menu">EL MENÚ</a>
           <a href="#redes">REDES</a>
         </nav>
+
         <CartButton />
       </header>
 
       <main>
         <section className="hero" id="inicio">
           <video className="hero-video" autoPlay muted loop playsInline>
-            <source src={portada.url} type="video/mp4" />
+            <source src={portada} type="video/mp4" />
           </video>
+
           <div className="hero-overlay" />
+
           <div className="hero-content">
-            <p className="eyebrow hero-eyebrow">NO SOMOS UNA HAMBURGUESERÍA MÁS</p>
+            <p className="eyebrow hero-eyebrow">
+              NO SOMOS UNA HAMBURGUESERÍA MÁS
+            </p>
+
             <h1>
               BURGERS<span>.</span>
               <br />
@@ -174,17 +493,20 @@ function Page() {
               <br />
               DIFFERENT<span>.</span>
             </h1>
+
             <div className="hero-bottom">
               <p>
                 Sabores sin libreto.
                 <br />
                 Antojos sin disculpas.
               </p>
+
               <a href="#menu" className="button button-light">
                 DESCUBRE EL MENÚ <span>↓</span>
               </a>
             </div>
           </div>
+
           <div className="hero-index">IBAGUÉ · COLOMBIA</div>
           <div className="hero-side-label">HECHO PARA LOS QUE SABEN</div>
         </section>
@@ -205,9 +527,11 @@ function Page() {
             <span>01 / NUESTRA FILOSOFÍA</span>
             <span>HECHOS DIFERENTE</span>
           </div>
+
           <div className="story-layout">
             <div className="story-copy">
               <p className="eyebrow">UNA DECLARACIÓN DE INTENCIONES</p>
+
               <h2>
                 PARECEMOS
                 <br />
@@ -219,15 +543,18 @@ function Page() {
                 <br />
                 HAMBURGUESERÍA.
               </h2>
+
               <p className="story-signature">Gracias a Dios.</p>
             </div>
+
             <div className="story-image-wrap">
               <img
-                src={fondo.url}
+                src={fondo}
                 alt="El universo de Armónica Burguer"
                 className="story-image"
                 loading="lazy"
               />
+
               <div className="image-stamp">
                 <span>ARMÓNICA</span>
                 <span>NO RULES, JUST FLAVOR.</span>
@@ -239,15 +566,17 @@ function Page() {
         <section className="menu-intro" id="menu">
           <div>
             <p className="eyebrow">02 / AQUÍ SE VIENE A COMER</p>
+
             <h2>
               EL ANTOJO
               <br />
               NO NEGOCIA<span>.</span>
             </h2>
           </div>
+
           <p>
-            Recetas con personalidad, combinaciones sin miedo y sabores que no necesitan
-            presentación. Elige tu próximo problema favorito.
+            Recetas con personalidad, combinaciones sin miedo y sabores que no
+            necesitan presentación. Elige tu próximo problema favorito.
           </p>
         </section>
 
@@ -258,13 +587,16 @@ function Page() {
         <section className="location-section" id="ubicacion">
           <div className="location-content">
             <p className="eyebrow">VISÍTANOS</p>
+
             <h2>
               El sabor que buscas, <span>más cerca de ti.</span>
             </h2>
+
             <p className="location-description">
-              Ven a disfrutar la experiencia Armónica Burguer. Te esperamos con hamburguesas
-              llenas de sabor y mucho carácter.
+              Ven a disfrutar la experiencia Armónica Burguer. Te esperamos
+              con hamburguesas llenas de sabor y mucho carácter.
             </p>
+
             <a
               href={MAPS_URL}
               target="_blank"
@@ -274,8 +606,10 @@ function Page() {
               <span>Cómo llegar</span>
               <span aria-hidden="true">↗</span>
             </a>
+
             <p className="location-note">Encuéntranos en Google Maps</p>
           </div>
+
           <div className="location-map">
             <iframe
               src={MAPS_EMBED_URL}
@@ -296,16 +630,20 @@ function Page() {
           <a href="#inicio" className="footer-logo">
             ARMÓNICA<span>®</span>
           </a>
+
           <p>BURGERS. DONE DIFFERENT.</p>
         </div>
+
         <div className="footer-links">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
             INSTAGRAM ↗
           </a>
+
           <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
             TIKTOK ↗
           </a>
         </div>
+
         <div className="footer-bottom">
           <span>ARMÓNICA BURGUER · IBAGUE, COLOMBIA</span>
           <a href="#inicio">VOLVER ARRIBA ↑</a>

@@ -1905,3 +1905,23 @@ body {
         height: 200px;
     }
 }
+
+.cart-item-toppings {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #e5dfd5;
+}
+
+.cart-item-toppings small:first-child {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.cart-item-toppings small:not(:first-child) {
+  padding-left: 8px;
+  line-height: 1.5;
+  color: #68645c;
+}
