@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/data/catalog";
 
 export type CartTopping = {
@@ -28,6 +29,8 @@ export type CartItem = {
   qty: number;
   img?: string;
   toppings?: CartTopping[];
+  /** Ingredientes propios que el cliente pidió quitar (sin costo). */
+  removed?: string[];
 };
 
 type CartContextValue = {
@@ -37,6 +40,12 @@ type CartContextValue = {
   isOpen: boolean;
   setOpen: (open: boolean) => void;
   addItem: (product: Product, variant?: ProductVariant) => void;
+  addCustomizedItem: (
+    product: Product,
+    toppings: CartTopping[],
+    removed?: string[],
+    variant?: ProductVariant,
+  ) => void;
   addCustomizedHotDog: (product: Product, toppings: CartTopping[]) => void;
   setQty: (key: string, qty: number) => void;
   removeItem: (key: string) => void;
@@ -46,6 +55,12 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 const STORAGE_KEY = "armonica-cart-v1";
+
+function confirmAdd(name: string) {
+  toast.success(`${name} agregado a tu pedido`, {
+    description: "Puedes seguir explorando el menú.",
+  });
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -99,20 +114,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
       ];
     });
 
-    setOpen(true);
+    confirmAdd(product.name);
   }, []);
 
-  const addCustomizedHotDog = useCallback(
-    (product: Product, toppings: CartTopping[]) => {
+  const addCustomizedItem = useCallback(
+    (
+      product: Product,
+      toppings: CartTopping[],
+      removed?: string[],
+      variant?: ProductVariant,
+    ) => {
       const selectedToppings = toppings
         .filter((topping) => topping.qty > 0)
-        .map((topping) => ({ ...topping }));
+        .map((topping) => ({
+          id: topping.id,
+          name: topping.name,
+          price: topping.price,
+          qty: topping.qty,
+          ...(topping.img !== undefined ? { img: topping.img } : {}),
+        }));
 
-      const basePrice = product.price;
+      const basePrice = variant?.price ?? product.price;
       const toppingsPrice = selectedToppings.reduce(
         (total, topping) => total + topping.price * topping.qty,
         0,
       );
+
+      const removedList = (removed ?? []).filter((r) => r.trim() !== "");
 
       const key = `${product.id}:${Date.now()}:${Math.random()
         .toString(36)
@@ -124,17 +152,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
           key,
           productId: product.id,
           name: product.name,
+          ...(variant ? { variantLabel: variant.label } : {}),
           basePrice,
           unitPrice: basePrice + toppingsPrice,
           qty: 1,
           ...(product.img !== undefined ? { img: product.img } : {}),
           toppings: selectedToppings,
+          ...(removedList.length > 0 ? { removed: removedList } : {}),
         },
       ]);
 
-      setOpen(true);
+      confirmAdd(product.name);
     },
     [],
+  );
+
+  const addCustomizedHotDog = useCallback(
+    (product: Product, toppings: CartTopping[]) => {
+      addCustomizedItem(product, toppings);
+    },
+    [addCustomizedItem],
   );
 
   const setQty = useCallback((key: string, qty: number) => {
@@ -166,6 +203,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isOpen,
       setOpen,
       addItem,
+      addCustomizedItem,
       addCustomizedHotDog,
       setQty,
       removeItem,
@@ -175,6 +213,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     items,
     isOpen,
     addItem,
+    addCustomizedItem,
     addCustomizedHotDog,
     setQty,
     removeItem,
