@@ -45,6 +45,8 @@ export type Product = {
   featured?: boolean;
   note?: string;
   variants?: ProductVariant[];
+  /** Ingredientes propios del producto que el cliente puede quitar (sin costo). */
+  ingredients?: string[];
   active: boolean;
 };
 
@@ -79,6 +81,7 @@ export const catalog: Category[] = [
         featured: true,
         active: true,
         desc: "Pan, blend de carne, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Pan", "Blend de carne", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
         id: "dorada",
@@ -88,6 +91,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Dorada.png",
         active: true,
         desc: "Pan, blend de carne, aros de cebolla dorados, doble queso, tocineta, vegetales, salsas.",
+        ingredients: ["Pan", "Blend de carne", "Aros de cebolla dorados", "Doble queso", "Tocineta", "Vegetales", "Salsas"],
       },
       {
         id: "tropico",
@@ -97,6 +101,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Tropico.png",
         active: true,
         desc: "Pan, blend de carne, jugosa piña glaseada en salsa de pimienta, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Pan", "Blend de carne", "Piña glaseada en salsa de pimienta", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
         id: "soprana",
@@ -107,6 +112,7 @@ export const catalog: Category[] = [
         featured: true,
         active: true,
         desc: "Pan, blend de carne, pecho de res en birria, queso, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Pan", "Blend de carne", "Pecho de res en birria", "Queso", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
         id: "oliva",
@@ -116,6 +122,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Oliva.png",
         active: true,
         desc: "Pan, blend de pollo apanado, pecho de res en birria, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Pan", "Blend de pollo apanado", "Pecho de res en birria", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
         id: "tradicional",
@@ -124,6 +131,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Tradicional.png",
         active: true,
         desc: "Pan, blend de carne, pecho de res en birria, huevito frito, platanito maduro, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Pan", "Blend de carne", "Pecho de res en birria", "Huevito frito", "Platanito maduro", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
         id: "brutal",
@@ -133,6 +141,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Brutal.png",
         active: true,
         desc: "Pan, blend de carne, costilla de cerdo ahumada, triple queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Pan", "Blend de carne", "Costilla de cerdo ahumada", "Triple queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
         id: "carnivora",
@@ -141,6 +150,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Carnivora.png",
         active: true,
         desc: "Doble proteína mixta: blend de carne, blend de pollo apanado, tocineta, vegetales, cebolla encurtida, salsas.",
+        ingredients: ["Blend de carne", "Blend de pollo apanado", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
         variants: [
           { id: "doble", label: "Doble carne", price: 28000 },
           { id: "triple", label: "Triple carne", price: 33000 },
