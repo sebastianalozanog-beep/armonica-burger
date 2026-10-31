@@ -14,16 +14,252 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cancellation_requests: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          reason: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          reason: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cancellation_requests_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          dark: boolean
+          id: string
+          kind: string
+          num: string
+          position: number
+          sub: string
+          title: string
+        }
+        Insert: {
+          dark?: boolean
+          id: string
+          kind: string
+          num: string
+          position?: number
+          sub?: string
+          title: string
+        }
+        Update: {
+          dark?: boolean
+          id?: string
+          kind?: string
+          num?: string
+          position?: number
+          sub?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          details: Json
+          id: string
+          order_id: string
+          product_id: string
+        }
+        Insert: {
+          details: Json
+          id?: string
+          order_id: string
+          product_id: string
+        }
+        Update: {
+          details?: Json
+          id?: string
+          order_id?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address: string
+          created_at: string
+          customer_name: string
+          delivery: string
+          id: string
+          neighborhood: string
+          payment: string
+          phone: string
+          request_id: string
+          status: string
+          subtotal: number
+          token_hash: string
+        }
+        Insert: {
+          address?: string
+          created_at?: string
+          customer_name: string
+          delivery: string
+          id?: string
+          neighborhood?: string
+          payment: string
+          phone: string
+          request_id: string
+          status?: string
+          subtotal: number
+          token_hash: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          customer_name?: string
+          delivery?: string
+          id?: string
+          neighborhood?: string
+          payment?: string
+          phone?: string
+          request_id?: string
+          status?: string
+          subtotal?: number
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          active: boolean
+          category_id: string
+          deleted: boolean
+          description: string
+          details: Json
+          id: string
+          image: string | null
+          name: string
+          position: number
+          price: number
+        }
+        Insert: {
+          active?: boolean
+          category_id: string
+          deleted?: boolean
+          description?: string
+          details?: Json
+          id: string
+          image?: string | null
+          name: string
+          position?: number
+          price: number
+        }
+        Update: {
+          active?: boolean
+          category_id?: string
+          deleted?: boolean
+          description?: string
+          details?: Json
+          id?: string
+          image?: string | null
+          name?: string
+          position?: number
+          price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          avatar_url?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          avatar_url?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      request_cancellation: {
+        Args: { oid: string; secret_hash: string; why: string }
+        Returns: string
+      }
+      review_cancellation: {
+        Args: { accept: boolean; rid: string }
+        Returns: undefined
+      }
+      save_guest_order: {
+        Args: { items: Json; payload: Json }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +386,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
