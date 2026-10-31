@@ -10,9 +10,9 @@
 - [ ] 8. Revisión general y pruebas (vitest + build + Playwright)
 
 ## Backend (Lovable Cloud)
-- [ ] Activar Lovable Cloud
-- [ ] Migración: tablas products/categories/orders/order_items/cancellation_requests/user_roles + grants + RLS + has_role + seed del catálogo actual
-- [ ] Autenticación admin (email/password, enable_email_auth)
+- [x] Activar Lovable Cloud
+- [x] Migración: tablas products/categories/orders/order_items/cancellation_requests/user_roles/profiles + grants + RLS + has_role; catálogo real guardado
+- [ ] Autenticación admin (email/password habilitado; faltan pantalla de acceso y cuenta autorizada)
 - [ ] 6. Panel admin: CRUD productos (nombre, desc, precio, foto, activar/desactivar, eliminar, categorías) + gestión de pedidos (estados: pendiente, en preparación, entregado)
 - [ ] 9. Cancelaciones: botón «Solicitar cancelación» con motivo + confirmación; admin acepta/rechaza; no cancelar pedidos en preparación/entregados
 - [ ] Guardar pedidos en DB al enviar por WhatsApp

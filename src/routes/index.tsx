@@ -82,7 +82,7 @@ function ProductCard({
         id: extra.id,
         name: extra.name,
         price: extra.price,
-        qty: selectedToppings[extra.id],
+        qty: selectedToppings[extra.id] ?? 0,
         ...(extra.img !== undefined ? { img: extra.img } : {}),
       }));
 
