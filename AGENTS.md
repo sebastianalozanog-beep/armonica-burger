@@ -13,4 +13,5 @@
 
 - Catalog data lives in `src/data/catalog.ts` (products, variants, extras, prices as numbers, delivery fees, payment methods); UI components never hardcode products or prices. Why: single source of truth, ready to move to Supabase tables later.
 - Cart state lives in `src/lib/cart.tsx` (`CartProvider` + `useCart`), persisted to localStorage key `armonica-cart-v1`, loaded in `useEffect` to avoid SSR hydration mismatch. Why: the ordering UI (`src/components/CartDrawer.tsx`) and product cards share one cart.
-- Orders are sent via a prefilled WhatsApp message (`wa.me/573102998398`); no backend stores orders yet. Delivery fees stay "por confirmar" until `DELIVERY_FEES` in catalog.ts is filled. Why: never present unconfirmed fees as final.
+- Orders currently use a prefilled WhatsApp message (`wa.me/573102998398`); Cloud order storage exists but is not wired into checkout. Delivery fees stay "por confirmar" until confirmed. Why: never imply persistence or confirmed delivery fees before integration.
+- Cloud stores categories, products, profiles, protected admin roles, orders, items and cancellation requests; guest mutation SQL functions are service-role-only and cancellation reviews require an authenticated admin. Why: prevent public access to customer data and unauthorized cancellation.
