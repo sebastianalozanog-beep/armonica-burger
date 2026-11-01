@@ -14,7 +14,7 @@ export const getCatalog = createServerFn({method: "GET"}).handler(async () => {
   const [cats, products] = await Promise.all([client.from('categories').select('*').order('position'),client.from('products').select('*').order('position')]);
   if (cats.error || products.error) throw new Error("No se pudo cargar el catálogo");
   const mapped = (products.data ?? []).map(row => ({...row.details,id:row.id,name:row.name,desc:row.description,price:row.price,active:row.active,...(row.image ? {img:row.image}:{}),categoryId:row.category_id})) as (Product & {categoryId:string})[];
-  return {categories:(cats.data ?? []).filter(c=>c.id!=='extras').map(c=>({...c,products:mapped.filter(p=>p.categoryId===c.id)})) as Category[],extras:mapped.filter(p=>p.categoryId==='extras')};
+  return {categories:(cats.data ?? []).filter(c=>c.id!=='adicionales').map(c=>({...c,products:mapped.filter(p=>p.categoryId===c.id)})) as Category[],extras:mapped.filter(p=>p.categoryId==='adicionales')};
 });
 
 async function hashToken(token:string) {
@@ -33,7 +33,7 @@ export const saveOrder = createServerFn({method:'POST'}).inputValidator(orderInp
     const variant=item.variantLabel ? details.variants?.find(v=>v.label===item.variantLabel):undefined;
     if(item.variantLabel && !variant) throw new Error('Variante no disponible');
     if((item.removed??[]).some(r=>!details.ingredients?.includes(r))) throw new Error('Ingrediente inválido');
-    const toppings=(item.toppings??[]).map(t=>{const extra=rows.find(r=>r.id===t.id && r.category_id==='extras');if(!extra) throw new Error('Adicional no disponible');return {id:extra.id,name:extra.name,price:extra.price,qty:t.qty};});
+    const toppings=(item.toppings??[]).map(t=>{const extra=rows.find(r=>r.id===t.id && r.category_id==='adicionales');if(!extra) throw new Error('Adicional no disponible');return {id:extra.id,name:extra.name,price:extra.price,qty:t.qty};});
     const basePrice=variant?.price??p.price;
     return {...item,name:p.name,basePrice,unitPrice:basePrice+toppings.reduce((s,t)=>s+t.price*t.qty,0),toppings};
   });
