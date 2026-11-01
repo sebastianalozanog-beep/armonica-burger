@@ -29,9 +29,9 @@ type CartTopping = {
 };
 
 type WhatsAppOrderItem = {
-  removed?: string[];
+  removed?: string[] | undefined;
   name: string;
-  variantLabel?: string;
+  variantLabel?: string | undefined;
   qty: number;
   unitPrice: number;
   toppings?: CartTopping[];
