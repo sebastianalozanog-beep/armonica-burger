@@ -1,5 +1,7 @@
 # Roadmap — Actualización Armónica Burguer
 
+Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaciones; conservar personalizador de perros y no publicar.
+
 ## Frontend (sitio actual)
 - [ ] 1. Navegación: eliminar «EL MENÚ» duplicado del header; verificar anclas
 - [ ] 2. Redes sociales: logotipos oficiales de Instagram y TikTok con enlaces actuales
