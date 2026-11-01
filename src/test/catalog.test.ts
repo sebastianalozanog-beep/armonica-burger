@@ -46,9 +46,10 @@ describe("catálogo Armónica Burguer", () => {
     expect(byId("perrito-clasico")?.price).toBe(11000);
   });
 
-  it("los adicionales cuestan $2.000", () => {
-    expect(extras).toHaveLength(3);
-    for (const extra of extras) expect(extra.price).toBe(2000);
+  it("conserva los precios de los cinco toppings existentes", () => {
+    expect(extras.map(e=>[e.id,e.price])).toEqual([
+      ['extra-jalapeno',2000],['extra-maiz',2000],['extra-madurito',2000],['extra-tocineta',3000],['extra-birria',6000],
+    ]);
   });
 
   it("no inventa tarifas de domicilio ni datos de pago", () => {

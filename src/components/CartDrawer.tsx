@@ -1,5 +1,8 @@
 
 import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { saveOrder } from "@/lib/commerce.functions";
+import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import {
   DELIVERY_FEES,
@@ -26,8 +29,9 @@ type CartTopping = {
 };
 
 type WhatsAppOrderItem = {
+  removed?: string[] | undefined;
   name: string;
-  variantLabel?: string;
+  variantLabel?: string | undefined;
   qty: number;
   unitPrice: number;
   toppings?: CartTopping[];
@@ -65,6 +69,8 @@ function buildWhatsAppMessage(opts: {
     lines.push(
       `• ${item.qty}x ${item.name}${variant} — ${formatPrice(item.unitPrice * item.qty)}`,
     );
+
+    if (item.removed?.length) lines.push(`   Sin: ${item.removed.join(", ")}`);
 
     if (item.toppings && item.toppings.length > 0) {
       for (const topping of item.toppings) {
@@ -111,6 +117,11 @@ export function CartDrawer() {
   const [neighborhood, setNeighborhood] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("Efectivo");
   const [errors, setErrors] = useState<FormErrors>({});
+  const save = useServerFn(saveOrder);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [pending, setPending] = useState<{requestId:string;token:string;fingerprint:string}|null>(null);
+  const [whatsappUrl,setWhatsappUrl] = useState("");
 
   const deliveryFee = useMemo(() => {
     if (delivery !== "domicilio") return null;
@@ -138,9 +149,16 @@ export function CartDrawer() {
     return Object.keys(next).length === 0;
   };
 
-  const sendOrder = () => {
+  const sendOrder = async () => {
     if (items.length === 0 || !validate()) return;
-
+    setSaving(true);setSaveError("");setWhatsappUrl("");
+    const fingerprint=JSON.stringify({items,name,phone,delivery,address,neighborhood,payment});
+    const credentials=pending?.fingerprint===fingerprint?pending:{requestId:crypto.randomUUID(),token:crypto.randomUUID()+crypto.randomUUID(),fingerprint};
+    setPending(credentials);
+    try {
+    const result=await save({data:{...credentials,name:name.trim(),phone:phone.trim(),delivery,address:address.trim(),neighborhood:neighborhood.trim(),payment,items}});
+    localStorage.setItem('armonica-last-order',JSON.stringify({id:result.id,token:credentials.token}));
+    window.dispatchEvent(new Event('armonica-order'));
     const message = buildWhatsAppMessage({
       name: name.trim(),
       phone: phone.trim(),
@@ -148,16 +166,15 @@ export function CartDrawer() {
       address: address.trim(),
       neighborhood: neighborhood.trim(),
       payment,
-      items,
-      subtotal,
+      items:result.items,
+      subtotal:result.subtotal,
       deliveryFee,
     });
 
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+    const url=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message+`\n\nPedido: ${result.id.slice(0,8)}`)}`;
+    setWhatsappUrl(url);
+    } catch {setSaveError('No se pudo registrar el pedido. Comprueba tu conexión e intenta nuevamente.');}
+    finally {setSaving(false);}
   };
 
   return (
@@ -207,6 +224,7 @@ export function CartDrawer() {
                       </strong>
 
                       <span>{formatPrice(item.unitPrice)} c/u</span>
+                      {item.removed?.length ? <small>Sin: {item.removed.join(", ")}</small> : null}
 
                       {item.toppings && item.toppings.length > 0 && (
                         <div className="cart-item-toppings">
@@ -415,9 +433,11 @@ export function CartDrawer() {
 
         {items.length > 0 && (
           <footer className="cart-footer">
-            <button className="whatsapp-button" onClick={sendOrder}>
-              ENVIAR PEDIDO POR WHATSAPP <span>↗</span>
-            </button>
+            <Button className="whatsapp-button" disabled={saving} onClick={()=>void sendOrder()}>
+              {saving?'REGISTRANDO…':'REGISTRAR PEDIDO'} <span>↗</span>
+            </Button>
+            {whatsappUrl&&<a className="whatsapp-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">ABRIR WHATSAPP ↗</a>}
+            {saveError&&<p role="alert">{saveError}</p>}
 
             <small>
               Se abrirá WhatsApp con tu pedido listo. Revísalo y envíalo
