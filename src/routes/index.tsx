@@ -1,6 +1,11 @@
 
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getCatalog } from "@/lib/commerce.functions";
+import { OrderStatus } from "@/components/OrderStatus";
+import { BurgerCustomizer } from "@/components/BurgerCustomizer";
+import { Button } from "@/components/ui/button";
 import { CartProvider, useCart } from "@/lib/cart";
 import { CartDrawer } from "@/components/CartDrawer";
 import {
@@ -21,8 +26,10 @@ const fondo = "/fondo.jpeg";
 const TITLE = "Armónica Burguer — Burgers Done Different";
 const DESC =
   "Armónica Burguer. Hamburguesas, desgranados, patacones y mucho sabor. Burgers done different.";
+const catalogQuery=queryOptions({queryKey:['catalog'],queryFn:()=>getCatalog()});
 
 export const Route = createFileRoute("/")({
+  loader:({context})=>context.queryClient.ensureQueryData(catalogQuery),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -47,6 +54,10 @@ function ProductCard({
   isHotDog?: boolean;
 }) {
   const { addItem, addCustomizedHotDog } = useCart();
+  const {data:live}=useSuspenseQuery(catalogQuery);
+  const extras=live.extras;
+  const [burgerOpen,setBurgerOpen]=useState(false);
+  const [recommend,setRecommend]=useState(false);
 
   const [variantId, setVariantId] = useState(p.variants?.[0]?.id);
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -93,6 +104,7 @@ function ProductCard({
   };
 
   const handleAdd = () => {
+    if(kind==='Hamburguesa'){setBurgerOpen(true);return;}
     if (isHotDog) {
       setCustomizerOpen(true);
     } else {
@@ -149,10 +161,12 @@ function ProductCard({
           )}
 
           <button className="add-btn" onClick={handleAdd}>
-            {isHotDog ? "PERSONALIZAR" : "AGREGAR"} <span>+</span>
+            {isHotDog || kind==='Hamburguesa' ? "PERSONALIZAR" : "AGREGAR"} <span>+</span>
           </button>
         </div>
       </article>
+      {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>{setBurgerOpen(false);setRecommend(true);}}/>}
+      {recommend&&<div className="border-b border-border px-4 py-3 text-foreground"><p className="mb-2 font-bold">Para acompañar</p><div className="flex flex-wrap gap-2">{live.categories.find(c=>c.id==='bebidas')?.products.slice(0,2).map(drink=><Button key={drink.id} variant="outline" size="sm" onClick={()=>addItem(drink)}>{drink.name} {drink.desc} · {formatPrice(drink.price)} +</Button>)}<Button variant="ghost" size="sm" onClick={()=>setRecommend(false)}>Cerrar</Button></div></div>}
 
       {customizerOpen && isHotDog && (
         <div
@@ -455,6 +469,7 @@ function CartFab() {
 }
 
 function Page() {
+  const {data:live}=useSuspenseQuery(catalogQuery);
   const marquee = ["BUENAS BURGERS", "CERO ABURRIMIENTO", "MUCHO SABOR"];
 
   return (
@@ -466,7 +481,6 @@ function Page() {
 
         <nav className="nav">
           <a href="#historia">NOSOTROS</a>
-          <a href="#menu">EL MENÚ</a>
           <a href="#redes">REDES</a>
         </nav>
 
@@ -580,7 +594,8 @@ function Page() {
           </p>
         </section>
 
-        {catalog.map((cat) => (
+        <OrderStatus />
+        {live.categories.map((cat) => (
           <Category key={cat.id} cat={cat} />
         ))}
 
@@ -645,6 +660,7 @@ function Page() {
         </div>
 
         <div className="footer-bottom">
+          <Link to="/auth">ADMINISTRACIÓN</Link>
           <span>ARMÓNICA BURGUER · IBAGUE, COLOMBIA</span>
           <a href="#inicio">VOLVER ARRIBA ↑</a>
         </div>
