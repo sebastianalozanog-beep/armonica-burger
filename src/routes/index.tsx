@@ -165,7 +165,7 @@ function ProductCard({
           </button>
         </div>
       </article>
-      {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>{setBurgerOpen(false);setRecommend(true);}}/>}
+      {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>setBurgerOpen(false)} onAdded={()=>setRecommend(true)}/>}
       {recommend&&<div className="border-b border-border px-4 py-3 text-foreground"><p className="mb-2 font-bold">Para acompañar</p><div className="flex flex-wrap gap-2">{live.categories.find(c=>c.id==='bebidas')?.products.slice(0,2).map(drink=><Button key={drink.id} variant="outline" size="sm" onClick={()=>addItem(drink)}>{drink.name} {drink.desc} · {formatPrice(drink.price)} +</Button>)}<Button variant="ghost" size="sm" onClick={()=>setRecommend(false)}>Cerrar</Button></div></div>}
 
       {customizerOpen && isHotDog && (
@@ -651,10 +651,12 @@ function Page() {
 
         <div className="footer-links">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
             INSTAGRAM ↗
           </a>
 
           <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M16.7 2h-3.5v13.8a3 3 0 1 1-2.6-3V9.3a6.5 6.5 0 1 0 6.1 6.5V8.7a8 8 0 0 0 4.6 1.5V6.7c-2.6-.2-4.5-2.1-4.6-4.7Z"/></svg>
             TIKTOK ↗
           </a>
         </div>

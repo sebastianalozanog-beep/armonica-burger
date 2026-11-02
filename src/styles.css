@@ -1925,3 +1925,23 @@ body {
   line-height: 1.5;
   color: #68645c;
 }
+
+.footer-links a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+.footer-links svg { width: 24px; height: 24px; flex-shrink: 0; }
+.product-title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.product-title-row h4 { min-width: 0; overflow-wrap: anywhere; letter-spacing: 0; }
+.product-image img { object-position: center; }
+@media (max-width: 600px) {
+  .header { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .header .logo { min-width: 0; letter-spacing: 0; }
+  .header .nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; gap: 24px; }
+  .nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; letter-spacing: 0; }
+  .header .cart-button { grid-column: 2; grid-row: 1; }
+  .product-image { height: auto; aspect-ratio: 1; }
+  .product-title-row { grid-template-columns: minmax(0, 1fr); }
+  .product-info > p { display: block; overflow: visible; }
+  .variant-picker button { min-height: 44px; white-space: normal; }
+  .cart-item-controls { flex-wrap: wrap; }
+  .hotdog-modal strong { overflow-wrap: anywhere; }
+  .hotdog-modal img { flex-shrink: 0; }
+}
