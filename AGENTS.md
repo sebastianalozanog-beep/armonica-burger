@@ -17,3 +17,4 @@
 - Public catalog loads from Cloud through a publishable server client; local catalog retains definitions and tests. Why: administrator edits must appear to customers without changing source.
 - Administration lives under the authenticated layout, uses role-checked server reads and RLS-protected browser mutations. Why: login alone must never grant administrator access.
 - Cloud stores categories, products, profiles, protected admin roles, orders, items and cancellation requests; guest mutation SQL functions are service-role-only and cancellation reviews require an authenticated admin. Why: prevent public access to customer data and unauthorized cancellation.
+- Burger customization uses a Radix modal and separate added/dismissed callbacks. Why: contain keyboard focus and show recommendations only after adding a burger.
