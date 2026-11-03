@@ -3,11 +3,11 @@
 Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaciones; conservar personalizador de perros y no publicar.
 
 ## Continuación 2 noviembre
-- [ ] Autorizar armonicaburguer@gmail.com y verificar lectura/edición permitidas y roles protegidos.
-- [ ] Verificar las 29 fotografías originales del catálogo y adicionales.
-- [ ] Incorporar iconos sociales conservando los destinos existentes.
-- [ ] Verificar hamburguesas (ingredientes, adicionales, variantes, cierre) y perros en móvil.
-- [ ] Optimizar navegación, fotos y legibilidad móvil.
+- [x] Autorizar armonicaburguer@gmail.com y verificar lectura/edición permitidas y roles protegidos.
+- [x] Verificar fotografías originales: 24 productos cargan; cinco adicionales originales disponibles.
+- [x] Incorporar iconos sociales conservando los destinos existentes.
+- [x] Verificar hamburguesas (ingredientes, adicionales, variante triple, Escape, reinicio) y perros en móvil.
+- [x] Optimizar navegación, fotos y legibilidad móvil; recomendaciones ocupan fila completa.
 - [ ] Pedido/cancelación reales: el usuario eligió realizar personalmente esta prueba; no crear registros ficticios.
 
 ## Frontend (sitio actual)
