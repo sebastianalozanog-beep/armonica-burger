@@ -113,6 +113,7 @@ export type Database = {
           delivery: string
           id: string
           neighborhood: string
+          order_number: number
           payment: string
           phone: string
           request_id: string
@@ -127,6 +128,7 @@ export type Database = {
           delivery: string
           id?: string
           neighborhood?: string
+          order_number?: number
           payment: string
           phone: string
           request_id: string
@@ -141,6 +143,7 @@ export type Database = {
           delivery?: string
           id?: string
           neighborhood?: string
+          order_number?: number
           payment?: string
           phone?: string
           request_id?: string
