@@ -166,7 +166,7 @@ function ProductCard({
         </div>
       </article>
       {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>setBurgerOpen(false)} onAdded={()=>setRecommend(true)}/>}
-      {recommend&&<div className="border-b border-border px-4 py-3 text-foreground"><p className="mb-2 font-bold">Para acompañar</p><div className="flex flex-wrap gap-2">{live.categories.find(c=>c.id==='bebidas')?.products.slice(0,2).map(drink=><Button key={drink.id} variant="outline" size="sm" onClick={()=>addItem(drink)}>{drink.name} {drink.desc} · {formatPrice(drink.price)} +</Button>)}<Button variant="ghost" size="sm" onClick={()=>setRecommend(false)}>Cerrar</Button></div></div>}
+      {recommend&&<div className="col-span-full min-w-0 border-b border-border px-4 py-3 text-foreground"><p className="mb-2 font-bold">Para acompañar</p><div className="flex flex-wrap gap-2">{live.categories.find(c=>c.id==='bebidas')?.products.slice(0,2).map(drink=><Button key={drink.id} className="h-auto min-h-11 max-w-full whitespace-normal text-left" variant="outline" size="sm" onClick={()=>addItem(drink)}>{drink.name} {drink.desc} · {formatPrice(drink.price)} +</Button>)}<Button variant="ghost" size="sm" onClick={()=>setRecommend(false)}>Cerrar</Button></div></div>}
 
       {customizerOpen && isHotDog && (
         <div

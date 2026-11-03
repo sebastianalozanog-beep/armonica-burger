@@ -3,27 +3,27 @@
 Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaciones; conservar personalizador de perros y no publicar.
 
 ## Continuación 2 noviembre
-- [ ] Autorizar armonicaburguer@gmail.com y verificar lectura/edición permitidas y roles protegidos.
-- [ ] Verificar las 29 fotografías originales del catálogo y adicionales.
-- [ ] Incorporar iconos sociales conservando los destinos existentes.
-- [ ] Verificar hamburguesas (ingredientes, adicionales, variantes, cierre) y perros en móvil.
-- [ ] Optimizar navegación, fotos y legibilidad móvil.
+- [x] Autorizar armonicaburguer@gmail.com y verificar lectura/edición permitidas y roles protegidos.
+- [x] Verificar fotografías originales: 24 productos cargan; cinco adicionales originales disponibles.
+- [x] Incorporar iconos sociales conservando los destinos existentes.
+- [x] Verificar hamburguesas (ingredientes, adicionales, variante triple, Escape, reinicio) y perros en móvil.
+- [x] Optimizar navegación, fotos y legibilidad móvil; recomendaciones ocupan fila completa.
 - [ ] Pedido/cancelación reales: el usuario eligió realizar personalmente esta prueba; no crear registros ficticios.
 
 ## Frontend (sitio actual)
 - [x] 1. Eliminar «EL MENÚ» del header (revisión de anclas pendiente)
-- [ ] 2. Redes sociales: logotipos oficiales de Instagram y TikTok con enlaces actuales
+- [x] 2. Redes sociales: iconos de Instagram y TikTok con enlaces existentes
 - [ ] 3. Compra: agregar sin salir del menú (no abrir drawer automáticamente), toast de confirmación, sin duplicados, carrito visible
-- [x] 4. Personalizador de hamburguesas implementado; comprobación de interacción pendiente
-- [x] 5. Sugerencias de bebidas sin abrir carrito (validación visual pendiente)
-- [ ] 7. Imágenes móviles: corregir recortes, centrado, proporción, lazy loading
-- [ ] 8. Revisión general y pruebas (vitest + build + Playwright)
+- [x] 4. Personalizador de hamburguesas implementado y comprobado
+- [x] 5. Sugerencias de bebidas sin abrir carrito, corregidas en móvil
+- [x] 7. Imágenes móviles: centrado, proporción, lazy loading
+- [x] 8. Revisión de esta continuación: 13 pruebas + compilación + Playwright
 
 ## Backend (Lovable Cloud)
 - [x] Activar Lovable Cloud
 - [x] Migración: tablas products/categories/orders/order_items/cancellation_requests/user_roles/profiles + grants + RLS + has_role; catálogo real guardado
 - [x] Pantalla de acceso y registro con confirmación; redirección privada verificada
-- [ ] Crear y autorizar cuenta real del administrador (requiere cuenta del usuario)
+- [x] Autorizar cuenta real del administrador y verificar permisos
 - [ ] 6. Panel admin: CRUD productos (nombre, desc, precio, foto, activar/desactivar, eliminar, categorías) + gestión de pedidos (estados: pendiente, en preparación, entregado)
 - [ ] 9. Cancelaciones: botón «Solicitar cancelación» con motivo + confirmación; admin acepta/rechaza; no cancelar pedidos en preparación/entregados
 - [x] Registro de pedidos con precios validados y enlace WhatsApp posterior implementado
@@ -33,4 +33,4 @@ Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaci
 - [ ] Resumen final: implementado, pendiente, configuraciones externas, errores, estado desktop/móvil
 - [x] NO publicar el sitio
 
-Estado: compilación exitosa; 12 pruebas unitarias pasan. Panel implementado con productos, estados y revisión de cancelaciones; falta subida de fotos (solo dirección), autorización de cuenta y pruebas autenticadas. Prueba de personalizador no completada: selector de Queso agotó tiempo. Iconos y optimización móvil pendientes.
+Estado: compilación exitosa; 13 pruebas pasan. Acceso administrativo autenticado y actualización sin cambio de valor verificados; modificación de roles bloqueada. Las 24 fotos de productos cargan, cinco adicionales originales disponibles. Hamburguesas, triple carne, perros calientes e iconos externos verificados; sin errores de navegador. El usuario realizará personalmente el pedido y cancelación reales. Subida directa de fotografías sigue pendiente del alcance anterior (panel acepta dirección); CRUD destructivo y revisión de un pedido real no ejecutados. No publicado.
