@@ -10,3 +10,6 @@ export const orderInput = z.object({
 }).refine(v => v.delivery !== "domicilio" || (v.address.trim().length > 0 && v.neighborhood.trim().length > 0), "Completa dirección y barrio");
 export const orderCredentials = z.object({ id: z.string().uuid(), token: z.string().min(40).max(100) });
 export const canCancel = (status: string) => status === "pendiente";
+
+/** Número visible del pedido: #A0001, #A0002, ... */
+export const formatOrderNumber = (n: number) => `#A${String(n).padStart(4, "0")}`;
