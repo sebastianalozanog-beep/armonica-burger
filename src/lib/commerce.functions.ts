@@ -40,12 +40,13 @@ export const saveOrder = createServerFn({method:'POST'}).inputValidator(orderInp
   const subtotal=items.reduce((s,i)=>s+i.unitPrice*i.qty,0);
   const {data:id,error:saveError}=await supabaseAdmin.rpc('save_guest_order',{payload:{request_id:data.requestId,token_hash:await hashToken(data.token),customer_name:data.name,phone:data.phone,delivery:data.delivery,address:data.address,neighborhood:data.neighborhood,payment:data.payment,subtotal},items:items as Json});
   if(saveError) throw new Error('No se pudo registrar el pedido. Intenta nuevamente.');
-  return {id,items,subtotal};
+  const {data:saved}=await supabaseAdmin.from('orders').select('order_number').eq('id',id).single();
+  return {id,orderNumber:saved?.order_number??null,items,subtotal};
 });
 
 export const getOrder = createServerFn({method:'POST'}).inputValidator(orderCredentials).handler(async ({data})=>{
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
-  const {data:order,error}=await supabaseAdmin.from('orders').select('id,status,subtotal,created_at').eq('id',data.id).eq('token_hash',await hashToken(data.token)).maybeSingle();
+  const {data:order,error}=await supabaseAdmin.from('orders').select('id,order_number,status,subtotal,created_at').eq('id',data.id).eq('token_hash',await hashToken(data.token)).maybeSingle();
   if(error || !order) throw new Error('Pedido no encontrado');
   const {data:request}=await supabaseAdmin.from('cancellation_requests').select('status,reason').eq('order_id',order.id).maybeSingle();
   return {...order,request};
@@ -60,7 +61,7 @@ export const cancelOrder = createServerFn({method:'POST'}).inputValidator(orderC
 export const getAdminData=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:allowed}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
   if(!allowed) throw new Error('Tu cuenta aún no tiene autorización de administrador.');
-  const [products,categories,orders,items,requests]=await Promise.all([context.supabase.from('products').select('*').eq('deleted',false).order('position'),context.supabase.from('categories').select('*').order('position'),context.supabase.from('orders').select('id,customer_name,phone,delivery,address,neighborhood,payment,subtotal,status,created_at').order('created_at',{ascending:false}),context.supabase.from('order_items').select('*'),context.supabase.from('cancellation_requests').select('*')]);
+  const [products,categories,orders,items,requests]=await Promise.all([context.supabase.from('products').select('*').eq('deleted',false).order('position'),context.supabase.from('categories').select('*').order('position'),context.supabase.from('orders').select('id,order_number,customer_name,phone,delivery,address,neighborhood,payment,subtotal,status,created_at').order('created_at',{ascending:false}),context.supabase.from('order_items').select('*'),context.supabase.from('cancellation_requests').select('*')]);
   if([products,categories,orders,items,requests].some(r=>r.error)) throw new Error('No se pudo cargar la administración');
   return {products:products.data??[],categories:categories.data??[],orders:orders.data??[],items:items.data??[],requests:requests.data??[]};
 });
