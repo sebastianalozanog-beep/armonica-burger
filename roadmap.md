@@ -11,10 +11,12 @@ Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaci
 - [ ] Pedido/cancelación reales: el usuario eligió realizar personalmente esta prueba; no crear registros ficticios.
 
 ## Continuación 4 noviembre — alcance solicitado
-- [ ] Mostrar consecutivo existente en panel, seguimiento y WhatsApp.
-- [ ] Rediseñar tarjetas administrativas sin cambiar acciones ni datos.
-- [ ] Mostrar recomendaciones de bebidas con foto, nombre, presentación y precio.
-- [ ] Verificar únicamente los cambios nuevos en escritorio y móvil; no publicar.
+- [x] Mostrar consecutivo existente en panel, seguimiento y WhatsApp.
+- [x] Rediseñar tarjetas administrativas sin cambiar acciones ni datos.
+- [x] Mostrar recomendaciones de bebidas con foto, nombre, presentación y precio.
+- [x] Verificar únicamente los cambios nuevos en escritorio y móvil; no publicar.
+
+Verificación 4 noviembre: consecutivo de un pedido existente visible en panel autenticado; 29 tarjetas administrativas, fotografías cargadas y sin desbordamiento a 1280 y 390 px. Recomendaciones muestran fotos, presentación y precio reales; agregar bebida actualiza el carrito. Sin errores de navegador y compilación exitosa. Tres pruebas nuevas de formato pasan; no se repitió la batería anterior. El seguimiento y WhatsApp usan el consecutivo devuelto por los servicios existentes; falta comprobar esos dos resultados con el próximo pedido real del usuario, sin crear registros de prueba ni enviar mensajes.
 
 ## Frontend (sitio actual)
 - [x] 1. Eliminar «EL MENÚ» del header (revisión de anclas pendiente)
