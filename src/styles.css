@@ -1945,3 +1945,21 @@ body {
   .hotdog-modal strong { overflow-wrap: anywhere; }
   .hotdog-modal img { flex-shrink: 0; }
 }
+
+/* Scoped Armónica tokens for the administrative catalog and drink suggestions. */
+.armonica-surface {
+  --background: var(--ab-cream);
+  --foreground: var(--ab-ink);
+  --card: var(--ab-paper);
+  --card-foreground: var(--ab-ink);
+  --primary: var(--ab-orange);
+  --primary-foreground: var(--ab-paper);
+  --secondary: var(--ab-cream);
+  --secondary-foreground: var(--ab-ink);
+  --muted: var(--ab-paper);
+  --muted-foreground: var(--ab-muted);
+  --accent: var(--ab-cream);
+  --accent-foreground: var(--ab-ink);
+  --border: var(--ab-line);
+  --ring: var(--ab-orange);
+}

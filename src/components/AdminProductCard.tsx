@@ -16,7 +16,7 @@ export function AdminProductCard({ product, category, busy, onEdit, onToggle, on
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground">
       <div className="relative flex aspect-[4/3] items-center justify-center bg-muted p-5">
-        {product.image ? <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain" /> : <ImageOff className="size-10 text-muted-foreground" aria-label="Sin fotografía" />}
+        {product.image ? <img src={product.image} alt={product.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain p-5" /> : <ImageOff className="size-10 text-muted-foreground" aria-label="Sin fotografía" />}
         <span className={`absolute right-3 top-3 rounded-sm px-2 py-1 text-xs font-bold ${product.active ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>{product.active ? 'Activo' : 'Inactivo'}</span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
