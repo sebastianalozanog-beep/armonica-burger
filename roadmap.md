@@ -10,6 +10,12 @@ Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaci
 - [x] Optimizar navegación, fotos y legibilidad móvil; recomendaciones ocupan fila completa.
 - [ ] Pedido/cancelación reales: el usuario eligió realizar personalmente esta prueba; no crear registros ficticios.
 
+## Continuación 4 noviembre — alcance solicitado
+- [ ] Mostrar consecutivo existente en panel, seguimiento y WhatsApp.
+- [ ] Rediseñar tarjetas administrativas sin cambiar acciones ni datos.
+- [ ] Mostrar recomendaciones de bebidas con foto, nombre, presentación y precio.
+- [ ] Verificar únicamente los cambios nuevos en escritorio y móvil; no publicar.
+
 ## Frontend (sitio actual)
 - [x] 1. Eliminar «EL MENÚ» del header (revisión de anclas pendiente)
 - [x] 2. Redes sociales: iconos de Instagram y TikTok con enlaces existentes
