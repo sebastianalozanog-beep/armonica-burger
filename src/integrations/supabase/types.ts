@@ -157,6 +157,7 @@ export type Database = {
         Row: {
           active: boolean
           category_id: string
+          created_at: string
           deleted: boolean
           description: string
           details: Json
@@ -169,6 +170,7 @@ export type Database = {
         Insert: {
           active?: boolean
           category_id: string
+          created_at?: string
           deleted?: boolean
           description?: string
           details?: Json
@@ -181,6 +183,7 @@ export type Database = {
         Update: {
           active?: boolean
           category_id?: string
+          created_at?: string
           deleted?: boolean
           description?: string
           details?: Json
