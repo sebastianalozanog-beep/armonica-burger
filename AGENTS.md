@@ -18,3 +18,5 @@
 - Administration lives under the authenticated layout, uses role-checked server reads and RLS-protected browser mutations. Why: login alone must never grant administrator access.
 - Cloud stores categories, products, profiles, protected admin roles, orders, items and cancellation requests; guest mutation SQL functions are service-role-only and cancellation reviews require an authenticated admin. Why: prevent public access to customer data and unauthorized cancellation.
 - Burger customization uses a Radix modal and separate added/dismissed callbacks. Why: contain keyboard focus and show recommendations only after adding a burger.
+
+- Administrative product cards and drink recommendations use dedicated presentation components backed by existing catalog data; order labels share formatOrderNumber. Why: keep actions, prices and persisted IDs unchanged while presenting consistent consecutive labels.

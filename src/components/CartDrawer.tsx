@@ -1,6 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { formatOrderNumber } from "@/lib/order-rules";
 import { saveOrder } from "@/lib/commerce.functions";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
@@ -157,7 +158,7 @@ export function CartDrawer() {
     setPending(credentials);
     try {
     const result=await save({data:{...credentials,name:name.trim(),phone:phone.trim(),delivery,address:address.trim(),neighborhood:neighborhood.trim(),payment,items}});
-    localStorage.setItem('armonica-last-order',JSON.stringify({id:result.id,token:credentials.token}));
+    localStorage.setItem('armonica-last-order',JSON.stringify({id:result.id,token:credentials.token,orderNumber:result.orderNumber}));
     window.dispatchEvent(new Event('armonica-order'));
     const message = buildWhatsAppMessage({
       name: name.trim(),
@@ -171,7 +172,7 @@ export function CartDrawer() {
       deliveryFee,
     });
 
-    const url=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message+`\n\nPedido: ${result.id.slice(0,8)}`)}`;
+    const url=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message+`\n\nPedido: ${result.orderNumber != null ? formatOrderNumber(result.orderNumber) : 'registrado'}`)}`;
     setWhatsappUrl(url);
     } catch {setSaveError('No se pudo registrar el pedido. Comprueba tu conexión e intenta nuevamente.');}
     finally {setSaving(false);}
