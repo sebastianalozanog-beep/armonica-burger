@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCatalog } from "@/lib/commerce.functions";
 import { OrderStatus } from "@/components/OrderStatus";
+import { DrinkRecommendations } from "@/components/DrinkRecommendations";
 import { BurgerCustomizer } from "@/components/BurgerCustomizer";
 import { Button } from "@/components/ui/button";
 import { CartProvider, useCart } from "@/lib/cart";
@@ -166,7 +167,7 @@ function ProductCard({
         </div>
       </article>
       {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>setBurgerOpen(false)} onAdded={()=>setRecommend(true)}/>}
-      {recommend&&<div className="col-span-full min-w-0 border-b border-border px-4 py-3 text-foreground"><p className="mb-2 font-bold">Para acompañar</p><div className="flex flex-wrap gap-2">{live.categories.find(c=>c.id==='bebidas')?.products.slice(0,2).map(drink=><Button key={drink.id} className="h-auto min-h-11 max-w-full whitespace-normal text-left" variant="outline" size="sm" onClick={()=>addItem(drink)}>{drink.name} {drink.desc} · {formatPrice(drink.price)} +</Button>)}<Button variant="ghost" size="sm" onClick={()=>setRecommend(false)}>Cerrar</Button></div></div>}
+      {recommend&&<DrinkRecommendations drinks={live.categories.find(c=>c.id==='bebidas')?.products.filter(drink=>drink.active).slice(0,2)??[]} onAdd={drink=>addItem(drink)} onClose={()=>setRecommend(false)}/>}
 
       {customizerOpen && isHotDog && (
         <div
