@@ -2,6 +2,11 @@
 
 Prioridad retomada: conectar catálogo/pedidos reales, panel privado y cancelaciones; conservar personalizador de perros y no publicar.
 
+## Rediseño del menú — 5 noviembre
+- [ ] Unificar tarjetas y corregir estilos desde su origen, sin modificar datos ni funcionalidades.
+- [ ] Verificar escritorio y celulares de 390 y 360 px; conservar dos columnas móviles.
+- [ ] Verificar acciones existentes y compilación; no publicar.
+
 ## Continuación 2 noviembre
 - [x] Autorizar armonicaburguer@gmail.com y verificar lectura/edición permitidas y roles protegidos.
 - [x] Verificar fotografías originales: 24 productos cargan; cinco adicionales originales disponibles.
