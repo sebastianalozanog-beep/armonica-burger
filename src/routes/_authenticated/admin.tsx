@@ -5,23 +5,60 @@ import { useState } from 'react';
 import { getAdminData } from '@/lib/commerce.functions';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { formatPrice } from '@/data/catalog';
 import { formatOrderNumber } from '@/lib/order-rules';
-import { AdminProductCard } from '@/components/AdminProductCard';
+import { AdminProductEditorDialog } from '@/components/AdminProductEditorDialog';
+import { AdminProductsPanel } from '@/components/AdminProductsPanel';
+import { AdminOrdersPanel } from '@/components/AdminOrdersPanel';
+import { AdminStatisticsPanel } from '@/components/AdminStatisticsPanel';
 import type { Tables } from '@/integrations/supabase/types';
 export const Route=createFileRoute('/_authenticated/admin')({head:()=>({meta:[{title:'Administración — Armónica Burguer'},{name:'description',content:'Productos, pedidos y cancelaciones de Armónica Burguer.'},{property:'og:title',content:'Administración — Armónica Burguer'},{property:'og:description',content:'Gestión privada del negocio.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Admin});
 function Admin(){
- const fetchData=useServerFn(getAdminData);const queryClient=useQueryClient();const navigate=useNavigate();const query=useQuery({queryKey:['admin'],queryFn:()=>fetchData(),refetchInterval:20000});const [tab,setTab]=useState('pedidos');const [editing,setEditing]=useState<Partial<Tables<'products'>>|null>(null);const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);const [search,setSearch]=useState('');const [sort,setSort]=useState('recientes');const [uploading,setUploading]=useState(false);
- async function upload(file?:File){if(!file||!editing)return;if(file.size>10*1024*1024){setNotice('La foto supera 10 MB.');return;}setUploading(true);const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const name=`${crypto.randomUUID()}.${ext}`;const {error}=await supabase.storage.from('productos').upload(name,file,{contentType:file.type});setUploading(false);if(error){setNotice('No se pudo subir la foto.');return;}setEditing({...editing,image:`/api/public/fotos/${name}`});}
+ const fetchData=useServerFn(getAdminData);const queryClient=useQueryClient();const navigate=useNavigate();const query=useQuery({queryKey:['admin'],queryFn:()=>fetchData(),refetchInterval:20000});const [tab,setTab]=useState('pedidos');const [editing,setEditing]=useState<Partial<Tables<'products'>>|null>(null);const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);const [search,setSearch]=useState('');const [sort,setSort]=useState<'recientes'|'az'|'za'>('recientes');const [uploading,setUploading]=useState(false);
+ async function upload(file?:File){if(!file||!editing)return;setNotice('');if(file.size>10*1024*1024){setNotice('La foto supera 10 MB.');return;}setUploading(true);const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const name=`${crypto.randomUUID()}.${ext}`;const {error}=await supabase.storage.from('productos').upload(name,file,{contentType:file.type});setUploading(false);if(error){setNotice('No se pudo subir la foto.');return;}setEditing(current=>current?{...current,image:`/api/public/fotos/${name}`}:current);}
  async function mutate(action:()=>PromiseLike<{error:unknown}>){setBusy(true);try{const result=await action();if(result.error)throw result.error;setEditing(null);await queryClient.invalidateQueries();setNotice('Cambios guardados');}catch{setNotice('No se pudo guardar el cambio. Revisa el estado y tus permisos.');}finally{setBusy(false);}}
  const data=query.data;
  const q=search.trim().toLowerCase();
  const orders=(data?.orders??[]).filter(o=>!q||[o.order_number!=null?formatOrderNumber(o.order_number):'',o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(q)));
  const products=[...(data?.products??[])].sort((a,b)=>sort==='az'?a.name.localeCompare(b.name,'es'):sort==='za'?b.name.localeCompare(a.name,'es'):String(b.created_at).localeCompare(String(a.created_at)));
- return <main className="armonica-surface mx-auto max-w-6xl px-5 py-10 text-foreground"><header className="flex flex-wrap items-center justify-between gap-4"><Link to="/">← Armónica Burguer</Link><Button variant="outline" onClick={async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();await navigate({to:'/auth',replace:true});}}>Cerrar sesión</Button></header><h1 className="my-8 text-3xl font-bold">Administración</h1>{query.isPending&&<p>Cargando…</p>}{query.error&&<p role="alert">{query.error.message}</p>}{notice&&<p role="status" className="my-4">{notice}</p>}
- {data&&<><nav className="mb-8 flex flex-wrap gap-3"><Button variant={tab==='pedidos'?'default':'outline'} onClick={()=>setTab('pedidos')}>Pedidos ({data.orders.length})</Button><Button variant={tab==='productos'?'default':'outline'} onClick={()=>setTab('productos')}>Productos</Button></nav>
- {tab==='productos'?<><Button onClick={()=>setEditing({name:'',description:'',price:0,category_id:data.categories[0]?.id??'',active:true})}>Crear producto</Button>{editing&&<form className="my-6 grid gap-4 border-y border-border py-6" onSubmit={e=>{e.preventDefault();const id=editing.id??crypto.randomUUID();void mutate(()=>supabase.from('products').upsert({...editing,id,name:editing.name??'',price:editing.price??0,category_id:editing.category_id??''}));}}><label className="field">Nombre<input required value={editing.name??''} onChange={e=>setEditing({...editing,name:e.target.value})}/></label><label className="field">Descripción<textarea value={editing.description??''} onChange={e=>setEditing({...editing,description:e.target.value})}/></label><label className="field">Precio<input type="number" required min="0" step="1" value={editing.price??0} onChange={e=>setEditing({...editing,price:Number(e.target.value)})}/></label><label className="field">Categoría<select value={editing.category_id??''} onChange={e=>setEditing({...editing,category_id:e.target.value})}>{data.categories.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><div className="field">Fotografía<div className="flex flex-wrap gap-3"><label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border px-4">Tomar foto<input className="sr-only" type="file" accept="image/*" capture="environment" onChange={e=>void upload(e.target.files?.[0])}/></label><label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border px-4">Elegir de galería o computador<input className="sr-only" type="file" accept="image/*" onChange={e=>void upload(e.target.files?.[0])}/></label></div>{uploading&&<p>Subiendo foto…</p>}{editing.image&&<img src={editing.image} alt="Vista previa" className="mt-2 h-40 w-40 rounded-md border border-border object-contain"/>}</div><label><input type="checkbox" checked={editing.active??true} onChange={e=>setEditing({...editing,active:e.target.checked})}/> Activo</label><div className="flex gap-3"><Button disabled={busy} type="submit">Guardar</Button><Button type="button" variant="outline" onClick={()=>setEditing(null)}>Cancelar</Button></div></form>}
- <label className="field mt-6 max-w-xs">Ordenar<select value={sort} onChange={e=>setSort(e.target.value)}><option value="recientes">Más recientes primero</option><option value="az">A → Z</option><option value="za">Z → A</option></select></label><div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{products.map(p=><AdminProductCard key={p.id} product={p} category={data.categories.find(c=>c.id===p.category_id)?.title} busy={busy} onEdit={()=>setEditing(p)} onToggle={()=>void mutate(()=>supabase.from('products').update({active:!p.active}).eq('id',p.id))} onDelete={()=>{if(window.confirm(`¿Eliminar ${p.name}?`))void mutate(()=>supabase.from('products').update({deleted:true}).eq('id',p.id));}}/>)}</div></>:
- <div className="divide-y divide-border"><label className="field mb-4 max-w-md">Buscar pedido<input type="search" placeholder="Número, nombre o teléfono" value={search} onChange={e=>setSearch(e.target.value)}/></label>{!orders.length&&<p>{q?'Ningún pedido coincide con la búsqueda.':'No hay pedidos registrados.'}</p>}{orders.map(o=><section key={o.id} className="py-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="break-words text-xl font-bold">{o.order_number != null ? formatOrderNumber(o.order_number) : 'Pedido'} · {o.customer_name}</h2><p>{new Date(o.created_at).toLocaleString('es-CO')} · {o.phone}</p><p>{o.delivery} · {o.address} · {o.neighborhood}</p><p>{o.payment} · {formatPrice(o.subtotal)}</p></div><label className="field">Estado<select value={o.status} disabled={busy||o.status==='cancelado'} onChange={e=>void mutate(()=>supabase.from('orders').update({status:e.target.value}).eq('id',o.id))}>{['pendiente','en preparación','entregado','cancelado'].map(s=><option key={s}>{s}</option>)}</select></label></div><ul className="my-4 space-y-2">{data.items.filter(i=>i.order_id===o.id).map(i=>{const d=i.details as {name:string;qty:number;unitPrice:number;variantLabel?:string;removed?:string[];toppings?:{name:string;qty:number}[]};return <li key={i.id}>{d.qty}× {d.name} {d.variantLabel} — {formatPrice(d.qty*d.unitPrice)}{d.removed?.length ? <p>Sin: {d.removed.join(', ')}</p>:null}{d.toppings?.map(t=><p key={t.name}>+ {t.qty}× {t.name}</p>)}</li>;})}</ul>{data.requests.filter(r=>r.order_id===o.id).map(r=><div key={r.id} className="border-l-4 border-destructive pl-4"><strong>Cancelación: {r.status}</strong><p>{r.reason}</p>{r.status==='pendiente'&&<div className="mt-3 flex gap-3"><Button disabled={busy||o.status!=='pendiente'} onClick={()=>void mutate(()=>supabase.rpc('review_cancellation',{rid:r.id,accept:true}))}>Aceptar</Button><Button variant="outline" disabled={busy} onClick={()=>void mutate(()=>supabase.rpc('review_cancellation',{rid:r.id,accept:false}))}>Rechazar</Button></div>}</div>)}</section>)}</div>}</>}
+ return <main className="armonica-surface mx-auto max-w-6xl px-5 py-10 text-foreground"><header className="flex flex-wrap items-center justify-between gap-4"><Link to="/">← Armónica Burguer</Link><Button variant="outline" onClick={async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();await navigate({to:'/auth',replace:true});}}>Cerrar sesión</Button></header><h1 className="my-8 text-3xl font-bold">Hola, Mateo 👋</h1>{query.isPending&&<p>Cargando…</p>}{query.error&&<p role="alert">{query.error.message}</p>}{notice&&!editing&&<p role="status" className="my-4">{notice}</p>}
+ {data&&<><nav className="mb-8 flex flex-wrap gap-3"><Button variant={tab==='pedidos'?'default':'outline'} onClick={()=>setTab('pedidos')}>Pedidos ({data.orders.length})</Button><Button variant={tab==='productos'?'default':'outline'} onClick={()=>setTab('productos')}>Productos</Button><Button variant={tab==='estadisticas'?'default':'outline'} onClick={()=>setTab('estadisticas')}>Estadísticas</Button></nav>
+ {tab==='productos'?<><AdminProductsPanel
+  products={products}
+  categories={data.categories}
+  busy={busy}
+  sort={sort}
+  onSortChange={setSort}
+  onCreate={() => { setNotice(''); setEditing({ name: '', description: '', price: 0, category_id: data.categories[0]?.id ?? '', active: true }); }}
+  onEdit={(product) => { setNotice(''); setEditing(product); }}
+  onToggle={(product) => void mutate(() => supabase.from('products').update({ active: !product.active }).eq('id', product.id))}
+  onDelete={(product) => { if (window.confirm(`¿Eliminar ${product.name}?`)) void mutate(() => supabase.from('products').update({ deleted: true }).eq('id', product.id)); }}
+/>
+{editing && <AdminProductEditorDialog
+  product={editing}
+  categories={data.categories}
+  busy={busy}
+  uploading={uploading}
+  notice={notice}
+  onChange={setEditing}
+  onPhotoSelect={(file) => void upload(file)}
+  onSave={() => {
+    if (!editing) return;
+    const id = editing.id ?? crypto.randomUUID();
+    void mutate(() => supabase.from('products').upsert({ ...editing, id, name: editing.name ?? '', price: editing.price ?? 0, category_id: editing.category_id ?? '' }));
+  }}
+  onClose={() => setEditing(null)}
+/>}
+ </>:tab==='estadisticas'?<AdminStatisticsPanel orders={data.orders} items={data.items}/>:
+ <AdminOrdersPanel
+  orders={orders}
+  allOrders={data.orders}
+  items={data.items}
+  requests={data.requests}
+  search={search}
+  onSearchChange={setSearch}
+  busy={busy}
+  onStatusChange={(orderId, status) => void mutate(() => supabase.from('orders').update({ status }).eq('id', orderId))}
+  onReviewCancellation={(requestId, accept) => void mutate(() => supabase.rpc('review_cancellation', { rid: requestId, accept }))}
+/>}</>}
  </main>;
 }

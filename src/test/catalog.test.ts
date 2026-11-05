@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalog, extras, DELIVERY_FEES, PAYMENT_METHODS, WHATSAPP_NUMBER, INSTAGRAM_URL, MAPS_URL } from "@/data/catalog";
 
@@ -34,6 +35,46 @@ describe("catálogo Armónica Burguer", () => {
     expect(carnivora?.variants?.find((v) => v.id === "triple")?.price).toBe(33000);
     // No existe un producto independiente llamado "triple carne"
     expect(products.filter((p) => p.name.includes("TRIPLE"))).toHaveLength(0);
+  });
+
+  it("cada producto tiene una descripción comercial propia, distinta de su lista de ingredientes", () => {
+    const descriptions = products.map((product) => product.desc.trim());
+
+    expect(descriptions.every(Boolean)).toBe(true);
+    expect(new Set(descriptions).size).toBe(products.length);
+    for (const product of products) {
+      expect(product.desc.trim()).not.toBe(product.ingredients?.join(", "));
+    }
+  });
+
+  it("describe las bebidas con su marca y presentación del catálogo", () => {
+    expect(byId("coca-cola-400")?.desc).toContain("Coca-Cola de 400 ml");
+    expect(byId("coca-cola-15")?.desc).toContain("Coca-Cola de 1.5 litros");
+    expect(byId("ginger-400")?.desc).toContain("Ginger Schweppes");
+    expect(byId("ginger-15")?.desc).toContain("1.5 litros");
+    expect(byId("quatro-400")?.desc).toContain("QUATRO");
+    expect(byId("quatro-15")?.desc).toContain("1.5 litros");
+    expect(byId("agua-brisa")?.desc).toContain("600 ml");
+    expect(byId("agua-gas-brisa")?.desc).toContain("600 ml");
+    expect(byId("soda-schweppes")?.desc).toContain("Soda Schweppes");
+  });
+
+  it("sincroniza exclusivamente la descripción de los 24 productos en la migración", () => {
+    const migration = readFileSync(
+      new URL("../../drizzle/migrations/0003_commercial_product_descriptions.sql", import.meta.url),
+      "utf8",
+    );
+    const migrationProducts = [...migration.matchAll(/\('([^']+)', '([^']*)'\)/g)].map(
+      ([, id, description]) => ({ id, description }),
+    );
+
+    expect(migrationProducts).toHaveLength(products.length);
+    expect(migrationProducts).toEqual(products.map(({ id, desc }) => ({ id, description: desc })));
+    expect(migration.match(/\bUPDATE\b/g)).toHaveLength(1);
+    expect(migration.match(/\bSET\b/g)).toHaveLength(1);
+    expect(migration).toMatch(/SET\s+description\s*=\s*content\.description/);
+    expect(migration).toMatch(/WHERE\s+product\.id\s*=\s*content\.id/);
+    expect(migration).toMatch(/IF\s+updated_count\s*<>\s*24/);
   });
 
   it("tiene los precios oficiales de desgranados, patacones y perritos", () => {

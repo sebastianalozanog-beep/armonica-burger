@@ -1,13 +1,15 @@
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCatalog } from "@/lib/commerce.functions";
 import { OrderStatus } from "@/components/OrderStatus";
 import { DrinkRecommendations } from "@/components/DrinkRecommendations";
 import { BurgerCustomizer } from "@/components/BurgerCustomizer";
+import { ProductDetailDialog } from "@/components/ProductDetailDialog";
 import { Button } from "@/components/ui/button";
 import { CartProvider, useCart } from "@/lib/cart";
+import { selectRecommendedDrinks } from "@/lib/drink-recommendations";
 import { CartDrawer } from "@/components/CartDrawer";
 import {
   catalog,
@@ -19,6 +21,7 @@ import {
   MAPS_EMBED_URL,
   type Category as CategoryData,
   type Product,
+  type ProductVariant,
 } from "@/data/catalog";
 
 const portada = "/PORTADA.mp4";
@@ -45,20 +48,22 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function ProductCard({
+export function ProductCard({
   p,
   kind,
   isHotDog = false,
+  onAdded = () => {},
 }: {
   p: Product;
   kind: string;
   isHotDog?: boolean;
+  onAdded?: (productId: string) => void;
 }) {
   const { addItem, addCustomizedHotDog } = useCart();
   const {data:live}=useSuspenseQuery(catalogQuery);
   const extras=live.extras;
   const [burgerOpen,setBurgerOpen]=useState(false);
-  const [recommend,setRecommend]=useState(false);
+  const [detailOpen,setDetailOpen]=useState(false);
 
   const [variantId, setVariantId] = useState(p.variants?.[0]?.id);
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -74,6 +79,11 @@ function ProductCard({
   );
 
   const finalPrice = price + toppingsTotal;
+
+  const addProduct = (product: Product, selectedVariant?: ProductVariant) => {
+    addItem(product, selectedVariant);
+    onAdded(product.id);
+  };
 
   const changeTopping = (id: string, amount: number) => {
     setSelectedToppings((previous) => {
@@ -102,7 +112,7 @@ function ProductCard({
 
     setSelectedToppings({});
     setCustomizerOpen(false);
-    setRecommend(true);
+    onAdded(p.id);
   };
 
   const handleAdd = () => {
@@ -110,15 +120,19 @@ function ProductCard({
     if (isHotDog) {
       setCustomizerOpen(true);
     } else {
-      addItem(p, variant);
-      if(/patac|desgran/i.test(kind)) setRecommend(true);
+      addProduct(p, variant);
     }
   };
 
   return (
     <>
       <article className={`product-card${p.featured ? " product-featured" : ""}`}>
-        <div className={`product-image${p.img ? "" : " product-no-image"}`}>
+        <button
+          type="button"
+          className={`product-image${p.img ? "" : " product-no-image"}`}
+          onClick={() => setDetailOpen(true)}
+          aria-label={`Ver detalle de ${p.name}`}
+        >
           {p.img ? (
             <img
               src={p.img}
@@ -133,7 +147,7 @@ function ProductCard({
           )}
 
           {p.tag && <span className="product-tag">{p.tag}</span>}
-        </div>
+        </button>
 
         <div className="product-info">
           <div className="product-title-row">
@@ -163,13 +177,35 @@ function ProductCard({
             </div>
           )}
 
-          <button className="add-btn" onClick={handleAdd}>
-            {isHotDog || kind==='Hamburguesa' ? "PERSONALIZAR" : "AGREGAR"} <span>+</span>
-          </button>
+          {kind === "Hamburguesa" ? (
+            <div className="burger-actions">
+              <button className="add-btn" onClick={handleAdd}>
+                PERSONALIZAR <span>+</span>
+              </button>
+              <button
+                className="add-btn burger-add-btn"
+                onClick={() => addProduct(p, variant)}
+              >
+                AÑADIR <span>+</span>
+              </button>
+            </div>
+          ) : (
+            <button className="add-btn" onClick={handleAdd}>
+              {isHotDog ? "PERSONALIZAR" : "AGREGAR"} <span>+</span>
+            </button>
+          )}
         </div>
       </article>
-      {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>setBurgerOpen(false)} onAdded={()=>setRecommend(true)}/>}
-      {recommend&&<DrinkRecommendations drinks={live.categories.find(c=>c.id==='bebidas')?.products.filter(drink=>drink.active).slice(0,2)??[]} onAdd={drink=>addItem(drink)} onClose={()=>setRecommend(false)}/>}
+      <ProductDetailDialog
+        product={p}
+        price={price}
+        variantLabel={variant?.label}
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        onCustomize={kind === "Hamburguesa" || isHotDog ? handleAdd : undefined}
+        onAdd={!isHotDog ? () => addProduct(p, variant) : undefined}
+      />
+      {burgerOpen&&<BurgerCustomizer product={p} variant={variant} toppings={extras} onClose={()=>setBurgerOpen(false)} onAdded={()=>onAdded(p.id)}/>}
 
       {customizerOpen && isHotDog && (
         <div
@@ -413,11 +449,23 @@ function ProductCard({
   );
 }
 
-function Category({ cat }: { cat: CategoryData }) {
+function Category({
+  cat,
+  recommendation,
+  onProductAdded,
+  onCloseRecommendations,
+  onAddRecommendedDrink,
+}: {
+  cat: CategoryData;
+  recommendation: { productId: string; drinks: Product[] } | null;
+  onProductAdded: (productId: string, categoryId: string) => void;
+  onCloseRecommendations: () => void;
+  onAddRecommendedDrink: (drink: Product) => void;
+}) {
   const products = cat.products.filter((p) => p.active);
 
   return (
-    <section className={`menu-section${cat.dark ? " category-dark" : ""}`}>
+    <section id={cat.id} className={`menu-section${cat.dark ? " category-dark" : ""}`}>
       <div className="category-heading">
         <div>
           <span className="category-number">{cat.num}</span>
@@ -429,15 +477,62 @@ function Category({ cat }: { cat: CategoryData }) {
 
       <div className="product-grid">
         {products.map((p) => (
-          <ProductCard
-            key={p.id}
-            p={p}
-            kind={cat.kind}
-            isHotDog={cat.id === "perritos"}
-          />
+          <Fragment key={p.id}>
+            <ProductCard
+              p={p}
+              kind={cat.kind}
+              isHotDog={cat.id === "perritos"}
+              onAdded={(productId) => onProductAdded(productId, cat.id)}
+            />
+            {recommendation?.productId === p.id && (
+              <DrinkRecommendations
+                drinks={recommendation.drinks}
+                onAdd={onAddRecommendedDrink}
+                onClose={onCloseRecommendations}
+              />
+            )}
+          </Fragment>
         ))}
       </div>
     </section>
+  );
+}
+
+export function CatalogCategories({ categories }: { categories: CategoryData[] }) {
+  const { addItem } = useCart();
+  const [recommendation, setRecommendation] = useState<{
+    productId: string;
+    drinks: Product[];
+  } | null>(null);
+  const availableDrinks =
+    categories.find((category) => category.id === "bebidas")?.products.filter((drink) => drink.active) ?? [];
+
+  const showRecommendations = (productId: string, categoryId: string) => {
+    if (categoryId === "bebidas") {
+      setRecommendation(null);
+      return;
+    }
+
+    const drinks = selectRecommendedDrinks(availableDrinks);
+    setRecommendation(drinks.length > 0 ? { productId, drinks } : null);
+  };
+
+  return (
+    <>
+      {categories.map((cat) => (
+        <Category
+          key={cat.id}
+          cat={cat}
+          recommendation={recommendation}
+          onProductAdded={showRecommendations}
+          onCloseRecommendations={() => setRecommendation(null)}
+          onAddRecommendedDrink={(drink) => {
+            addItem(drink);
+            showRecommendations(drink.id, "bebidas");
+          }}
+        />
+      ))}
+    </>
   );
 }
 
@@ -598,9 +693,7 @@ function Page() {
         </section>
 
         <OrderStatus />
-        {live.categories.map((cat) => (
-          <Category key={cat.id} cat={cat} />
-        ))}
+        <CatalogCategories categories={live.categories} />
 
         <section className="location-section" id="ubicacion">
           <div className="location-content">
@@ -676,7 +769,7 @@ function Page() {
       </footer>
 
       <CartFab />
-      <CartDrawer />
+      <CartDrawer categories={live.categories} />
     </>
   );
 }

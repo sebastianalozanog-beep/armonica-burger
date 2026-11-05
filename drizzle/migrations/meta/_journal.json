@@ -22,6 +22,13 @@
       "when": 1793754256614,
       "tag": "0002_product_photos_storage_and_created_at",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793754256615,
+      "tag": "0003_commercial_product_descriptions",
+      "breakpoints": true
     }
   ]
 }

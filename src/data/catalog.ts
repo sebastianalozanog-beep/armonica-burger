@@ -83,7 +83,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Clasica.png",
         featured: true,
         active: true,
-        desc: "Pan, blend de carne, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        desc: "Una hamburguesa hecha para disfrutar cada bocado. Su blend de carne se combina con queso fundido, tocineta crocante, vegetales frescos, cebolla encurtida y nuestras salsas, creando una mezcla de sabores irresistible.",
         ingredients: ["Pan", "Blend de carne", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
@@ -93,7 +93,7 @@ export const catalog: Category[] = [
         tag: "FULL CRUNCH",
         img: "/HAMBURGUESAS/Dorada.png",
         active: true,
-        desc: "Pan, blend de carne, aros de cebolla dorados, doble queso, tocineta, vegetales, salsas.",
+        desc: "El crunch de los aros de cebolla dorados se encuentra con el blend de carne, doble queso y tocineta. Vegetales y salsas completan una hamburguesa llena de textura.",
         ingredients: ["Pan", "Blend de carne", "Aros de cebolla dorados", "Doble queso", "Tocineta", "Vegetales", "Salsas"],
       },
       {
@@ -103,7 +103,7 @@ export const catalog: Category[] = [
         tag: "DULCE Y SALVAJE",
         img: "/HAMBURGUESAS/Tropico.png",
         active: true,
-        desc: "Pan, blend de carne, jugosa piña glaseada en salsa de pimienta, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        desc: "Una combinación dulce y especiada: blend de carne con piña glaseada en salsa de pimienta, queso y tocineta, junto a vegetales, cebolla encurtida y salsas.",
         ingredients: ["Pan", "Blend de carne", "Piña glaseada en salsa de pimienta", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
@@ -114,7 +114,7 @@ export const catalog: Category[] = [
         img: "/HAMBURGUESAS/Soprana.png",
         featured: true,
         active: true,
-        desc: "Pan, blend de carne, pecho de res en birria, queso, vegetales, cebolla encurtida, salsas.",
+        desc: "El blend de carne y el pecho de res en birria se unen con queso, vegetales frescos, cebolla encurtida y salsas para un bocado lleno de sabor.",
         ingredients: ["Pan", "Blend de carne", "Pecho de res en birria", "Queso", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
@@ -124,7 +124,7 @@ export const catalog: Category[] = [
         tag: "DOBLE PROTEÍNA",
         img: "/HAMBURGUESAS/Oliva.png",
         active: true,
-        desc: "Pan, blend de pollo apanado, pecho de res en birria, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        desc: "Dos proteínas con mucho carácter: blend de pollo apanado y pecho de res en birria, acompañados de queso, tocineta, vegetales, cebolla encurtida y salsas.",
         ingredients: ["Pan", "Blend de pollo apanado", "Pecho de res en birria", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
@@ -133,7 +133,7 @@ export const catalog: Category[] = [
         price: 28000,
         img: "/HAMBURGUESAS/Tradicional.png",
         active: true,
-        desc: "Pan, blend de carne, pecho de res en birria, huevito frito, platanito maduro, queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        desc: "Una mezcla abundante de blend de carne y pecho de res en birria, con huevito frito y platanito maduro. Queso, tocineta, vegetales, cebolla encurtida y salsas redondean cada bocado.",
         ingredients: ["Pan", "Blend de carne", "Pecho de res en birria", "Huevito frito", "Platanito maduro", "Queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
@@ -143,7 +143,7 @@ export const catalog: Category[] = [
         tag: "SIN MODERACIÓN",
         img: "/HAMBURGUESAS/Brutal.png",
         active: true,
-        desc: "Pan, blend de carne, costilla de cerdo ahumada, triple queso, tocineta, vegetales, cebolla encurtida, salsas.",
+        desc: "La costilla de cerdo ahumada y el triple queso llevan esta hamburguesa a otro nivel, junto al blend de carne, tocineta, vegetales, cebolla encurtida y salsas.",
         ingredients: ["Pan", "Blend de carne", "Costilla de cerdo ahumada", "Triple queso", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
       },
       {
@@ -152,7 +152,7 @@ export const catalog: Category[] = [
         price: 28000,
         img: "/HAMBURGUESAS/Carnivora.png",
         active: true,
-        desc: "Doble proteína mixta: blend de carne, blend de pollo apanado, tocineta, vegetales, cebolla encurtida, salsas.",
+        desc: "Una combinación de blend de carne y blend de pollo apanado con tocineta, vegetales, cebolla encurtida y salsas. El antojo perfecto para quienes buscan dos proteínas en un mismo bocado.",
         ingredients: ["Blend de carne", "Blend de pollo apanado", "Tocineta", "Vegetales", "Cebolla encurtida", "Salsas"],
         variants: [
           { id: "doble", label: "Doble carne", price: 28000 },
@@ -175,7 +175,7 @@ export const catalog: Category[] = [
         price: 15000,
         img: "/DESGRANADOS/Desgranadoclasico.png",
         active: true,
-        desc: "Papitas salteadas, opción chorizo o salchicha, queso y salsas.",
+        desc: "Papitas salteadas con chorizo o salchicha a elección, cubiertas con queso y salsas. Un clásico para disfrutar sin complicaciones.",
       },
       {
         id: "nativo",
@@ -183,7 +183,7 @@ export const catalog: Category[] = [
         price: 25000,
         img: "/DESGRANADOS/Nativo.png",
         active: true,
-        desc: "Papitas salteadas, opción chorizo o salchicha, pecho de res en birria, maíz tierno, madurito, tocineta, queso y salsas.",
+        desc: "Papitas salteadas con chorizo o salchicha a elección, pecho de res en birria, maíz tierno y madurito. La tocineta, el queso y las salsas completan una mezcla generosa.",
       },
       {
         id: "salvaje",
@@ -191,7 +191,7 @@ export const catalog: Category[] = [
         price: 28000,
         img: "/DESGRANADOS/Salvaje.png",
         active: true,
-        desc: "Papitas salteadas, opción chorizo o salchicha, costilla de cerdo ahumada, aros de cebolla, tocineta, queso y salsas.",
+        desc: "Costilla de cerdo ahumada y aros de cebolla se suman a las papitas salteadas con chorizo o salchicha a elección. Tocineta, queso y salsas le dan el toque final.",
       },
       {
         id: "armonico",
@@ -200,7 +200,7 @@ export const catalog: Category[] = [
         tag: "PARA DOS",
         img: "/DESGRANADOS/Armonico.png",
         active: true,
-        desc: "Papitas salteadas, doble chorizo o salchicha, doble pecho de res en birria, costilla de cerdo ahumada, doble tocineta, maíz tierno, maduro, queso y salsas.",
+        desc: "Para compartir: papitas salteadas con doble chorizo o salchicha, doble pecho de res en birria y costilla de cerdo ahumada. Doble tocineta, maíz tierno, maduro, queso y salsas hacen cada porción contundente.",
       },
     ],
   },
@@ -217,7 +217,7 @@ export const catalog: Category[] = [
         price: 26000,
         img: "/PATACONES/Patacónsupremo.png",
         active: true,
-        desc: "Patacona, pecho de res en birria, maíz tierno, queso, tocineta, rípido.",
+        desc: "Una patacona con pecho de res en birria y maíz tierno, acompañados de queso, tocineta y rípido para sumar sabor y textura en cada bocado.",
       },
       {
         id: "picante",
@@ -225,7 +225,7 @@ export const catalog: Category[] = [
         price: 26000,
         img: "/PATACONES/Patacónpicante.png",
         active: true,
-        desc: "Patacona, pecho de res en birria, maíz tierno, queso, jalapeño, rípido, tocineta.",
+        desc: "El jalapeño aporta su toque a esta patacona con pecho de res en birria, maíz tierno, queso, rípido y tocineta: una combinación sabrosa con un punto picante.",
       },
     ],
   },
@@ -243,7 +243,7 @@ export const catalog: Category[] = [
         price: 11000,
         img: "/PERRO CALIENTE/Perrito.png",
         active: true,
-        desc: "Pan, salchicha, cebolla encurtida, queso y salsas.",
+        desc: "Pan y salchicha con el contraste de la cebolla encurtida, queso y salsas. Un perro caliente clásico para disfrutar a cualquier hora.",
       },
     ],
   },
@@ -260,7 +260,7 @@ export const catalog: Category[] = [
         price: 5000,
         img: "/BEBIDAS/Coca-cola-400ml.png",
         active: true,
-        desc: "Botella de 400 ml.",
+        desc: "Acompaña tu antojo con una Coca-Cola de 400 ml, el complemento perfecto para disfrutar cada bocado.",
       },
       {
         id: "coca-cola-15",
@@ -268,7 +268,7 @@ export const catalog: Category[] = [
         price: 9000,
         img: "/BEBIDAS/Coca-cola-1.5L.png",
         active: true,
-        desc: "Botella de 1.5 litros.",
+        desc: "Comparte tu comida con una Coca-Cola de 1.5 litros, una presentación pensada para disfrutar en familia o con amigos.",
       },
       {
         id: "ginger-400",
@@ -276,7 +276,7 @@ export const catalog: Category[] = [
         price: 5000,
         img: "/BEBIDAS/Schweppes-ginger-400ml.png",
         active: true,
-        desc: "Botella de 400 ml.",
+        desc: "El carácter de Ginger Schweppes en una botella de 400 ml, una opción refrescante para acompañar tu comida.",
       },
       {
         id: "ginger-15",
@@ -284,7 +284,7 @@ export const catalog: Category[] = [
         price: 9000,
         img: "/BEBIDAS/Schweppes-ginger-1.5L.png",
         active: true,
-        desc: "Botella de 1.5 litros.",
+        desc: "Ginger Schweppes en presentación de 1.5 litros para acompañar la mesa y compartir durante la comida.",
       },
       {
         id: "quatro-400",
@@ -292,7 +292,7 @@ export const catalog: Category[] = [
         price: 5000,
         img: "/BEBIDAS/Quatro-400ml.png",
         active: true,
-        desc: "Botella de 400 ml.",
+        desc: "Disfruta QUATRO en su presentación de 400 ml, una bebida para sumar a tu comida y completar el antojo.",
       },
       {
         id: "quatro-15",
@@ -300,7 +300,7 @@ export const catalog: Category[] = [
         price: 9000,
         img: "/BEBIDAS/Quatro-1.5L.png",
         active: true,
-        desc: "Botella de 1.5 litros.",
+        desc: "QUATRO de 1.5 litros: una presentación para acompañar la comida y compartir con los tuyos.",
       },
       {
         id: "agua-brisa",
@@ -308,7 +308,7 @@ export const catalog: Category[] = [
         price: 4000,
         img: "/BEBIDAS/Agua-Brisa.png",
         active: true,
-        desc: "Botella de 600 ml.",
+        desc: "Agua Brisa de 600 ml, una alternativa ligera para acompañar tu comida.",
       },
       {
         id: "agua-gas-brisa",
@@ -316,7 +316,7 @@ export const catalog: Category[] = [
         price: 4000,
         img: "/BEBIDAS/Agua-Brisa-Gas.png",
         active: true,
-        desc: "Botella de 600 ml.",
+        desc: "Agua con gas Brisa de 600 ml, con burbujas para acompañar tu comida de una manera diferente.",
       },
       {
         id: "soda-schweppes",
@@ -324,7 +324,7 @@ export const catalog: Category[] = [
         price: 5000,
         img: "/BEBIDAS/Soda-Schweppes.png",
         active: true,
-        desc: "Botella de 400 ml.",
+        desc: "Soda Schweppes de 400 ml, una bebida con burbujas para completar tu comida.",
       },
     ],
   },

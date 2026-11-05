@@ -22,28 +22,80 @@ async function hashToken(token:string) {
   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-export const saveOrder = createServerFn({method:'POST'}).inputValidator(orderInput).handler(async ({data})=>{
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
-  const {data:rows,error}=await supabaseAdmin.from('products').select('*').eq('active',true).eq('deleted',false);
-  if(error || !rows) throw new Error('No se pudo verificar el pedido');
-  const items=data.items.map(item=>{
-    const p=rows.find(r=>r.id===item.productId);
-    if(!p) throw new Error('Un producto ya no está disponible');
-    const details=p.details as {variants?:{label:string;price:number}[];ingredients?:string[]};
-    const variant=item.variantLabel ? details.variants?.find(v=>v.label===item.variantLabel):undefined;
-    if(item.variantLabel && !variant) throw new Error('Variante no disponible');
-    if((item.removed??[]).some(r=>!details.ingredients?.includes(r))) throw new Error('Ingrediente inválido');
-    const toppings=(item.toppings??[]).map(t=>{const extra=rows.find(r=>r.id===t.id && r.category_id==='adicionales');if(!extra) throw new Error('Adicional no disponible');return {id:extra.id,name:extra.name,price:extra.price,qty:t.qty};});
-    const basePrice=variant?.price??p.price;
-    return {...item,name:p.name,basePrice,unitPrice:basePrice+toppings.reduce((s,t)=>s+t.price*t.qty,0),toppings};
-  });
-  const subtotal=items.reduce((s,i)=>s+i.unitPrice*i.qty,0);
-  const {data:id,error:saveError}=await supabaseAdmin.rpc('save_guest_order',{payload:{request_id:data.requestId,token_hash:await hashToken(data.token),customer_name:data.name,phone:data.phone,delivery:data.delivery,address:data.address,neighborhood:data.neighborhood,payment:data.payment,subtotal},items:items as Json});
-  if(saveError) throw new Error('No se pudo registrar el pedido. Intenta nuevamente.');
-  const {data:saved}=await supabaseAdmin.from('orders').select('order_number').eq('id',id).single();
-  return {id,orderNumber:saved?.order_number??null,items,subtotal};
-});
+type OrderFailureStage = "products-query" | "item-validation" | "order-rpc" | "order-number-query";
 
+function safeErrorDetails(error: unknown, privateValues: string[]) {
+  const errorRecord = typeof error === "object" && error !== null ? error as Record<string, unknown> : {};
+  const raw = error instanceof Error ? error.message : typeof errorRecord.message === "string" ? errorRecord.message : String(error);
+  const message = privateValues.filter((value) => value.length > 0)
+    .reduce((safe, value) => safe.split(value).join("[redacted]"), raw);
+  const code = typeof error === "object" && error !== null && "code" in error
+    ? String((error as { code?: unknown }).code ?? "") : undefined;
+  return { name: error instanceof Error ? error.name : "UnknownError", ...(code ? { code } : {}), message };
+}
+
+function orderFailureMessage(stage: OrderFailureStage) {
+  switch (stage) {
+    case "products-query": return "ORDER_PRODUCTS_QUERY: No se pudo verificar la disponibilidad del pedido.";
+    case "item-validation": return "ORDER_ITEM_VALIDATION: Uno de los productos o adicionales ya no está disponible.";
+    case "order-rpc": return "ORDER_RPC: No se pudo guardar el pedido. Intenta nuevamente.";
+    case "order-number-query": return "ORDER_CONFIRMATION_QUERY: El pedido se guardó, pero no se pudo confirmar su número.";
+  }
+}
+
+export const saveOrder = createServerFn({method:'POST'})
+  .inputValidator((input) => {
+    const parsed = orderInput.safeParse(input);
+    if (!parsed.success) {
+      console.warn("[order-save] validation failed", {
+        stage: "input-validation",
+        issues: parsed.error.issues.map(({ code, path }) => ({ code, field: path.join(".") })),
+      });
+      throw new Error("ORDER_VALIDATION: Revisa los datos obligatorios del pedido.");
+    }
+    return parsed.data;
+  })
+  .handler(async ({data})=>{
+    const privateValues = [data.name, data.phone, data.address, data.neighborhood, data.token];
+    let stage: OrderFailureStage = "products-query";
+    try {
+      const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+      const {data:rows,error}=await supabaseAdmin.from('products').select('*').eq('active',true).eq('deleted',false);
+      if(error) throw error;
+      if(!rows) throw new Error("La consulta no devolvió datos");
+
+      stage = "item-validation";
+      const items=data.items.map(item=>{
+        const p=rows.find(r=>r.id===item.productId);
+        if(!p) throw new Error('Un producto ya no está disponible');
+        const details=p.details as {variants?:{label:string;price:number}[];ingredients?:string[]};
+        const variant=item.variantLabel ? details.variants?.find(v=>v.label===item.variantLabel):undefined;
+        if(item.variantLabel && !variant) throw new Error('Variante no disponible');
+        if((item.removed??[]).some(r=>!details.ingredients?.includes(r))) throw new Error('Ingrediente inválido');
+        const toppings=(item.toppings??[]).map(t=>{const extra=rows.find(r=>r.id===t.id && r.category_id==='adicionales');if(!extra) throw new Error('Adicional no disponible');return {id:extra.id,name:extra.name,price:extra.price,qty:t.qty};});
+        const basePrice=variant?.price??p.price;
+        return {...item,name:p.name,basePrice,unitPrice:basePrice+toppings.reduce((s,t)=>s+t.price*t.qty,0),toppings};
+      });
+      const subtotal=items.reduce((s,i)=>s+i.unitPrice*i.qty,0);
+
+      stage = "order-rpc";
+      const {data:id,error:saveError}=await supabaseAdmin.rpc('save_guest_order',{payload:{request_id:data.requestId,token_hash:await hashToken(data.token),customer_name:data.name,phone:data.phone,delivery:data.delivery,address:data.address,neighborhood:data.neighborhood,payment:data.payment,subtotal},items:items as Json});
+      if(saveError) throw saveError;
+      if(!id) throw new Error("El RPC no devolvió el identificador del pedido");
+
+      stage = "order-number-query";
+      try {
+        const {data:saved,error:orderNumberError}=await supabaseAdmin.from('orders').select('order_number').eq('id',id).single();
+        if(orderNumberError) throw orderNumberError;
+        return {id,orderNumber:saved?.order_number??null,items,subtotal};
+      } catch (error) {
+        console.warn("[order-save] order registered but order-number lookup failed", { stage, ...safeErrorDetails(error, privateValues) });
+        return {id,orderNumber:null,items,subtotal};
+      }    } catch (error) {
+      console.error("[order-save] failed", { stage, ...safeErrorDetails(error, privateValues) });
+      throw new Error(orderFailureMessage(stage));
+    }
+  });
 export const getOrder = createServerFn({method:'POST'}).inputValidator(orderCredentials).handler(async ({data})=>{
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
   const {data:order,error}=await supabaseAdmin.from('orders').select('id,order_number,status,subtotal,created_at').eq('id',data.id).eq('token_hash',await hashToken(data.token)).maybeSingle();

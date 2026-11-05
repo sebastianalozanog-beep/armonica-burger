@@ -1,15 +1,19 @@
 
 import { useMemo, useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { formatOrderNumber } from "@/lib/order-rules";
 import { saveOrder } from "@/lib/commerce.functions";
+import { OrderSubmissionError, runOrderSubmission } from "@/lib/order-submission";
+import { buildWhatsAppMessage, buildWhatsAppUrl } from "@/lib/whatsapp-order-message";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
+import { CartRecommendations } from "@/components/CartRecommendations";
 import {
   DELIVERY_FEES,
   PAYMENT_METHODS,
   WHATSAPP_NUMBER,
   formatPrice,
+  type Category,
   type PaymentMethod,
 } from "@/data/catalog";
 
@@ -22,93 +26,8 @@ type FormErrors = {
   neighborhood?: string;
 };
 
-type CartTopping = {
-  id: string;
-  name: string;
-  price: number;
-  qty: number;
-};
-
-type WhatsAppOrderItem = {
-  removed?: string[] | undefined;
-  name: string;
-  variantLabel?: string | undefined;
-  qty: number;
-  unitPrice: number;
-  toppings?: CartTopping[];
-};
-
-function buildWhatsAppMessage(opts: {
-  name: string;
-  phone: string;
-  delivery: DeliveryType;
-  address: string;
-  neighborhood: string;
-  payment: PaymentMethod;
-  items: WhatsAppOrderItem[];
-  subtotal: number;
-  deliveryFee: number | null;
-}): string {
-  const lines: string[] = [
-    "NUEVO PEDIDO — ARMÓNICA BURGUER",
-    "",
-    `Cliente: ${opts.name}`,
-    `Teléfono: ${opts.phone}`,
-    `Entrega: ${opts.delivery === "domicilio" ? "Domicilio" : "Recogida en el local"}`,
-  ];
-
-  if (opts.delivery === "domicilio") {
-    lines.push(`Dirección: ${opts.address}`);
-    lines.push(`Barrio: ${opts.neighborhood}`);
-  }
-
-  lines.push("", "PEDIDO:");
-
-  for (const item of opts.items) {
-    const variant = item.variantLabel ? ` (${item.variantLabel})` : "";
-
-    lines.push(
-      `• ${item.qty}x ${item.name}${variant} — ${formatPrice(item.unitPrice * item.qty)}`,
-    );
-
-    if (item.removed?.length) lines.push(`   Sin: ${item.removed.join(", ")}`);
-
-    if (item.toppings && item.toppings.length > 0) {
-      for (const topping of item.toppings) {
-        lines.push(
-          `   - ${topping.qty}x ${topping.name} — ${formatPrice(topping.price * topping.qty)}`,
-        );
-      }
-    }
-  }
-
-  lines.push("", `Subtotal productos: ${formatPrice(opts.subtotal)}`);
-
-  if (opts.delivery === "domicilio") {
-    lines.push(
-      opts.deliveryFee !== null
-        ? `Domicilio: ${formatPrice(opts.deliveryFee)}`
-        : "Domicilio: por confirmar según el barrio",
-    );
-  }
-
-  lines.push(`Método de pago: ${opts.payment}`);
-
-  const total =
-    opts.subtotal +
-    (opts.delivery === "domicilio" ? (opts.deliveryFee ?? 0) : 0);
-
-  lines.push(
-    opts.delivery === "domicilio" && opts.deliveryFee === null
-      ? `Total: ${formatPrice(total)} (+ domicilio por confirmar)`
-      : `Total: ${formatPrice(total)}`,
-  );
-
-  return lines.join("\n");
-}
-
-export function CartDrawer() {
-  const { items, subtotal, isOpen, setOpen, setQty, removeItem, clear } =
+export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
+  const { items, subtotal, isOpen, setOpen, setQty, removeItem, clear, addItem } =
     useCart();
 
   const [delivery, setDelivery] = useState<DeliveryType>("domicilio");
@@ -132,13 +51,22 @@ export function CartDrawer() {
     return typeof fee === "number" ? fee : null;
   }, [delivery, neighborhood]);
 
+  const continueShopping = (categoryId = "menu") => {
+    setOpen(false);
+    window.setTimeout(() => {
+      document.getElementById(categoryId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  };
+
   if (!isOpen) return null;
 
   const validate = (): boolean => {
     const next: FormErrors = {};
 
     if (!name.trim()) next.name = "Escribe tu nombre";
+    const phoneDigits = phone.replace(/\D/g, "");
     if (!phone.trim()) next.phone = "Escribe tu teléfono";
+    else if (phoneDigits.length < 7 || phoneDigits.length > 15) next.phone = "Ingresa un teléfono válido (de 7 a 15 dígitos)";
 
     if (delivery === "domicilio") {
       if (!address.trim()) next.address = "Escribe la dirección";
@@ -152,32 +80,55 @@ export function CartDrawer() {
 
   const sendOrder = async () => {
     if (items.length === 0 || !validate()) return;
-    setSaving(true);setSaveError("");setWhatsappUrl("");
+    setSaving(true);
+    setSaveError("");
+    setWhatsappUrl("");
     const fingerprint=JSON.stringify({items,name,phone,delivery,address,neighborhood,payment});
     const credentials=pending?.fingerprint===fingerprint?pending:{requestId:crypto.randomUUID(),token:crypto.randomUUID()+crypto.randomUUID(),fingerprint};
     setPending(credentials);
+    const orderAddress = delivery === "domicilio" ? address.trim() : "";
+    const orderNeighborhood = delivery === "domicilio" ? neighborhood.trim() : "";
+
     try {
-    const result=await save({data:{...credentials,name:name.trim(),phone:phone.trim(),delivery,address:address.trim(),neighborhood:neighborhood.trim(),payment,items}});
-    localStorage.setItem('armonica-last-order',JSON.stringify({id:result.id,token:credentials.token,orderNumber:result.orderNumber}));
-    window.dispatchEvent(new Event('armonica-order'));
-    const message = buildWhatsAppMessage({
-      name: name.trim(),
-      phone: phone.trim(),
-      delivery,
-      address: address.trim(),
-      neighborhood: neighborhood.trim(),
-      payment,
-      items:result.items,
-      subtotal:result.subtotal,
-      deliveryFee,
-    });
-
-    const url=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message+`\n\nPedido: ${result.orderNumber != null ? formatOrderNumber(result.orderNumber) : 'registrado'}`)}`;
-    setWhatsappUrl(url);
-    } catch {setSaveError('No se pudo registrar el pedido. Comprueba tu conexión e intenta nuevamente.');}
-    finally {setSaving(false);}
+      const { followUp: url } = await runOrderSubmission(
+        () => save({data:{...credentials,name:name.trim(),phone:phone.trim(),delivery,address:orderAddress,neighborhood:orderNeighborhood,payment,items}}),
+        (result) => {
+          localStorage.setItem('armonica-last-order',JSON.stringify({id:result.id,token:credentials.token,orderNumber:result.orderNumber}));
+          window.dispatchEvent(new Event('armonica-order'));
+          const message = buildWhatsAppMessage({
+            orderNumber: result.orderNumber,
+            name: name.trim(),
+            phone: phone.trim(),
+            delivery,
+            address: orderAddress,
+            neighborhood: orderNeighborhood,
+            payment,
+            items:result.items,
+            subtotal:result.subtotal,
+            deliveryFee,
+          });
+          return buildWhatsAppUrl(message, WHATSAPP_NUMBER);
+        },
+      );
+      setWhatsappUrl(url);
+    } catch (error) {
+      const submissionError = error instanceof OrderSubmissionError ? error : null;
+      const phase = submissionError?.phase ?? "registration";
+      const cause = submissionError?.cause ?? error;
+      console.error("[order-flow] submission failed", {
+        phase,
+        orderWasRegistered: submissionError?.orderWasRegistered ?? false,
+        errorName: cause instanceof Error ? cause.name : "UnknownError",
+      });
+      setSaveError(
+        phase === "post-registration"
+          ? "El pedido sí quedó registrado, pero no pudimos preparar WhatsApp. Pulsa ‘REGISTRAR PEDIDO’ para reintentar."
+          : "No se pudo registrar el pedido. Revisa los datos e intenta nuevamente.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
-
   return (
     <div
       className="cart-root"
@@ -208,37 +159,61 @@ export function CartDrawer() {
 
         <div className="cart-body">
           {items.length === 0 ? (
-            <p className="cart-empty">
-              Tu carrito está vacío. Agrega algo rico del menú y vuelve aquí.
-            </p>
+            <div className="cart-empty-state">
+              <span className="cart-empty-icon"><ImageIcon aria-hidden="true" /></span>
+              <h4>Tu pedido empieza aquí</h4>
+              <p>Explora el menú y agrega algo rico para continuar.</p>
+              <Button variant="outline" className="mt-3 min-h-11 rounded-xl" onClick={() => continueShopping()}>
+                SEGUIR COMPRANDO
+              </Button>
+            </div>
           ) : (
             <>
               <ul className="cart-items">
                 {items.map((item) => (
                   <li key={item.key} className="cart-item">
-                    <div className="cart-item-info">
-                      <strong>
-                        {item.name}
-                        {item.variantLabel && (
-                          <em> · {item.variantLabel}</em>
+                    <div className="cart-item-product">
+                      <div className="cart-item-image">
+                        {item.img ? (
+                          <img src={item.img} alt={item.name} loading="lazy" />
+                        ) : (
+                          <span aria-hidden="true">
+                            <ImageIcon />
+                          </span>
                         )}
-                      </strong>
+                      </div>
 
-                      <span>{formatPrice(item.unitPrice)} c/u</span>
-                      {item.removed?.length ? <small>Sin: {item.removed.join(", ")}</small> : null}
-
-                      {item.toppings && item.toppings.length > 0 && (
-                        <div className="cart-item-toppings">
-                          <small>Ingredientes adicionales:</small>
-
-                          {item.toppings.map((topping) => (
-                            <small key={topping.id}>
-                              {topping.qty}x {topping.name} (+
-                              {formatPrice(topping.price * topping.qty)})
-                            </small>
-                          ))}
+                      <div className="cart-item-info">
+                        <div className="cart-item-heading">
+                          <div className="cart-item-title">
+                            <strong>
+                              {item.name}
+                              {item.variantLabel && (
+                                <em> · {item.variantLabel}</em>
+                              )}
+                            </strong>
+                            <span className={`cart-item-type${item.toppings !== undefined || item.removed?.length ? " is-customized" : ""}`}>
+                              {item.toppings !== undefined || item.removed?.length ? "PERSONALIZADO" : "DIRECTO"}
+                            </span>
+                          </div>
+                          <span className="cart-item-unit">{formatPrice(item.unitPrice)} c/u</span>
                         </div>
-                      )}
+
+                        {item.removed?.length ? <small>Sin: {item.removed.join(", ")}</small> : null}
+
+                        {item.toppings && item.toppings.length > 0 && (
+                          <div className="cart-item-toppings">
+                              {item.toppings.length > 0 && <small>Ingredientes adicionales:</small>}
+
+                            {item.toppings.map((topping) => (
+                              <small key={topping.id}>
+                                {topping.qty}x {topping.name} (+
+                                {formatPrice(topping.price * topping.qty)})
+                              </small>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <div className="cart-item-controls">
@@ -280,6 +255,16 @@ export function CartDrawer() {
                 Vaciar carrito
               </button>
 
+              <CartRecommendations
+                categories={categories}
+                items={items}
+                onAdd={addItem}
+                onMoreOptions={continueShopping}
+              />
+              <button type="button" className="cart-continue-shopping" onClick={() => continueShopping()}>
+                SEGUIR COMPRANDO
+              </button>
+
               <div className="cart-form">
                 <p className="eyebrow">DATOS DEL PEDIDO</p>
 
@@ -290,14 +275,20 @@ export function CartDrawer() {
                 >
                   <button
                     className={delivery === "domicilio" ? "active" : ""}
-                    onClick={() => setDelivery("domicilio")}
+                    type="button"
+                    role="radio"
+                    aria-checked={delivery === "domicilio"}
+                    onClick={() => { setDelivery("domicilio"); setErrors((current) => ({ ...current, address: undefined, neighborhood: undefined })); }}
                   >
                     DOMICILIO
                   </button>
 
                   <button
                     className={delivery === "recogida" ? "active" : ""}
-                    onClick={() => setDelivery("recogida")}
+                    type="button"
+                    role="radio"
+                    aria-checked={delivery === "recogida"}
+                    onClick={() => { setDelivery("recogida"); setErrors((current) => ({ ...current, address: undefined, neighborhood: undefined })); }}
                   >
                     RECOGIDA EN EL LOCAL
                   </button>
@@ -386,6 +377,9 @@ export function CartDrawer() {
                       <button
                         key={method}
                         className={payment === method ? "active" : ""}
+                        type="button"
+                        role="radio"
+                        aria-checked={payment === method}
                         onClick={() => setPayment(method)}
                       >
                         {method}
@@ -437,12 +431,14 @@ export function CartDrawer() {
             <Button className="whatsapp-button" disabled={saving} onClick={()=>void sendOrder()}>
               {saving?'REGISTRANDO…':'REGISTRAR PEDIDO'} <span>↗</span>
             </Button>
-            {whatsappUrl&&<a className="whatsapp-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">ABRIR WHATSAPP ↗</a>}
+            {whatsappUrl&&<>
+              <p role="status">Pedido registrado. El mensaje está listo y pendiente de que lo envíes por WhatsApp.</p>
+              <a className="whatsapp-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">ABRIR WHATSAPP ↗</a>
+            </>}
             {saveError&&<p role="alert">{saveError}</p>}
 
             <small>
-              Se abrirá WhatsApp con tu pedido listo. Revísalo y envíalo
-              manualmente.
+              {whatsappUrl ? "WhatsApp no envía el mensaje automáticamente; revísalo y envíalo desde la aplicación." : "Al registrar el pedido, podrás revisar y enviar el mensaje desde WhatsApp."}
             </small>
           </footer>
         )}
