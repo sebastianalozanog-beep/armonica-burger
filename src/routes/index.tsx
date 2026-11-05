@@ -127,7 +127,7 @@ export function ProductCard({
   return (
     <>
       <article className={`product-card${p.featured ? " product-featured" : ""}`}>
-        <button
+        <Button variant="menu"
           type="button"
           className={`product-image${p.img ? "" : " product-no-image"}`}
           onClick={() => setDetailOpen(true)}
@@ -147,7 +147,7 @@ export function ProductCard({
           )}
 
           {p.tag && <span className="product-tag">{p.tag}</span>}
-        </button>
+        </Button>
 
         <div className="product-info">
           <div className="product-title-row">
@@ -166,33 +166,33 @@ export function ProductCard({
               aria-label={`Variante de ${p.name}`}
             >
               {p.variants.map((v) => (
-                <button
+                <Button variant="menu"
                   key={v.id}
                   className={variantId === v.id ? "active" : ""}
                   onClick={() => setVariantId(v.id)}
                 >
                   {v.label} · {formatPrice(v.price)}
-                </button>
+                </Button>
               ))}
             </div>
           )}
 
           {kind === "Hamburguesa" ? (
             <div className="burger-actions">
-              <button className="add-btn" onClick={handleAdd}>
+              <Button variant="menu" className="add-btn menu-action" onClick={handleAdd}>
                 PERSONALIZAR <span>+</span>
-              </button>
-              <button
-                className="add-btn burger-add-btn"
+              </Button>
+              <Button variant="menu"
+                className="add-btn menu-action burger-add-btn"
                 onClick={() => addProduct(p, variant)}
               >
                 AÑADIR <span>+</span>
-              </button>
+              </Button>
             </div>
           ) : (
-            <button className="add-btn" onClick={handleAdd}>
+            <Button variant="menu" className="add-btn menu-action" onClick={handleAdd}>
               {isHotDog ? "PERSONALIZAR" : "AGREGAR"} <span>+</span>
-            </button>
+            </Button>
           )}
         </div>
       </article>

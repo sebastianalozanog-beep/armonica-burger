@@ -11,6 +11,8 @@
 
 ## Architecture
 
+- Menu card controls use the shared Button's menu variant with menu-scoped styles in the existing stylesheet. Why: isolate presentation from checkout, recommendation and administrative controls.
+
 - Catalog data lives in `src/data/catalog.ts` (products, variants, extras, prices as numbers, delivery fees, payment methods); UI components never hardcode products or prices. Why: single source of truth, ready to move to Supabase tables later.
 - Cart state lives in `src/lib/cart.tsx` (`CartProvider` + `useCart`), persisted to localStorage key `armonica-cart-v1`, loaded in `useEffect` to avoid SSR hydration mismatch. Why: the ordering UI (`src/components/CartDrawer.tsx`) and product cards share one cart.
 - Checkout registers orders through a server-validated, idempotent service-role RPC before offering the manual WhatsApp link; customer tracking uses a hashed secret capability stored locally. Why: prevent tampered prices, duplicate submissions and public customer-data access.
