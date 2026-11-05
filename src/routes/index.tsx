@@ -14,7 +14,7 @@ import {
   extras,
   formatPrice,
   INSTAGRAM_URL,
-  TIKTOK_URL,
+  TIKTOK_URL, FACEBOOK_URL,
   MAPS_URL,
   MAPS_EMBED_URL,
   type Category as CategoryData,
@@ -102,6 +102,7 @@ function ProductCard({
 
     setSelectedToppings({});
     setCustomizerOpen(false);
+    setRecommend(true);
   };
 
   const handleAdd = () => {
@@ -110,6 +111,7 @@ function ProductCard({
       setCustomizerOpen(true);
     } else {
       addItem(p, variant);
+      if(/patac|desgran/i.test(kind)) setRecommend(true);
     }
   };
 
@@ -653,12 +655,16 @@ function Page() {
         <div className="footer-links">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-            INSTAGRAM ↗
+            INSTAGRAM
           </a>
 
           <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M16.7 2h-3.5v13.8a3 3 0 1 1-2.6-3V9.3a6.5 6.5 0 1 0 6.1 6.5V8.7a8 8 0 0 0 4.6 1.5V6.7c-2.6-.2-4.5-2.1-4.6-4.7Z"/></svg>
-            TIKTOK ↗
+            TIKTOK
+          </a>
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.5-1 1-1h2.4V2.1L14.1 2C10.5 2 9.7 4.7 9.7 6.4v2.1H7.5v3.8h2.2V22H14v-9.7h3l.4-3.8H14Z"/></svg>
+            FACEBOOK
           </a>
         </div>
 
