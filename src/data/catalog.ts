@@ -12,6 +12,9 @@ export const INSTAGRAM_URL =
 export const TIKTOK_URL =
   "https://www.tiktok.com/@armonica.burguer?_r=1&_t=ZS-99xpOeoXB5Q";
 
+export const FACEBOOK_URL =
+  "https://www.facebook.com/share/1JuXZ943HP/?mibextid=wwXIfr";
+
 export const MAPS_URL =
   "https://www.google.com/maps/dir/?api=1&destination=4.4365064%2C-75.2038233";
 
