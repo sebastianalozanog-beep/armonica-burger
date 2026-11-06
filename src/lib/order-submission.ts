@@ -3,7 +3,7 @@ export type OrderSubmissionPhase = "registration" | "post-registration";
 export class OrderSubmissionError extends Error {
   readonly phase: OrderSubmissionPhase;
   readonly orderWasRegistered: boolean;
-  readonly cause: unknown;
+  override readonly cause: unknown;
 
   constructor(phase: OrderSubmissionPhase, cause: unknown) {
     super(

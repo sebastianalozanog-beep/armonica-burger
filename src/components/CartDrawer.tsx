@@ -20,10 +20,10 @@ import {
 type DeliveryType = "domicilio" | "recogida";
 
 type FormErrors = {
-  name?: string;
-  phone?: string;
-  address?: string;
-  neighborhood?: string;
+  name?: string | undefined;
+  phone?: string | undefined;
+  address?: string | undefined;
+  neighborhood?: string | undefined;
 };
 
 export function CartDrawer({ categories = [] }: { categories?: Category[] }) {

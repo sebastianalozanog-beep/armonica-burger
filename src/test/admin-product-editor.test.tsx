@@ -88,7 +88,7 @@ describe("editor modal de productos", () => {
       name: "",
       description: "",
       price: 0,
-      category_id: categories[0].id,
+      category_id: categories[0]!.id,
       active: true,
     });
     const dialog = screen.getByRole("dialog", { name: "Crear producto" });

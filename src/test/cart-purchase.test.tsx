@@ -6,9 +6,9 @@ import { CartRecommendations } from "@/components/CartRecommendations";
 
 function CartHarness() {
   const { items, subtotal, addItem, addCustomizedItem, setQty, removeItem, clear } = useCart();
-  const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
-  const drink = catalog.find((category) => category.id === "bebidas")!.products[0];
-  const topping = extras[0];
+  const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
+  const drink = catalog.find((category) => category.id === "bebidas")!.products[0]!;
+  const topping = extras[0]!;
 
   return (
     <div>
@@ -29,7 +29,7 @@ function CartHarness() {
 
 function RecommendationsHarness({ onMoreOptions }: { onMoreOptions: (categoryId: string) => void }) {
   const { items, addItem } = useCart();
-  const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
+  const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
   return (
     <>
       <button onClick={() => addItem(burger)}>Añadir comida</button>
@@ -46,8 +46,8 @@ afterEach(() => {
 describe("funcionamiento del carrito de compra", () => {
   it("acumula productos directos y conserva las personalizaciones y el subtotal", () => {
     render(<CartProvider><CartHarness /></CartProvider>);
-    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
-    const topping = extras[0];
+    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
+    const topping = extras[0]!;
 
     fireEvent.click(screen.getByRole("button", { name: "Añadir directo" }));
     fireEvent.click(screen.getByRole("button", { name: "Añadir directo" }));
@@ -62,7 +62,7 @@ describe("funcionamiento del carrito de compra", () => {
 
   it("permite aumentar cantidades, eliminar un producto y vaciar el carrito", () => {
     render(<CartProvider><CartHarness /></CartProvider>);
-    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
+    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
 
     fireEvent.click(screen.getByRole("button", { name: "Añadir directo" }));
     fireEvent.click(screen.getByRole("button", { name: "Aumentar cantidad" }));
@@ -86,10 +86,10 @@ describe("funcionamiento del carrito de compra", () => {
     const recommendations = screen.getByRole("region", { name: "Recomendaciones para tu pedido" });
     const drinkCards = within(recommendations).getAllByRole("button", { name: /^Agregar / });
     expect(drinkCards.length).toBeGreaterThanOrEqual(3);
-    const firstDrinkCard = drinkCards[0].closest("article")!;
+    const firstDrinkCard = drinkCards[0]!.closest("article")!;
     const drinkImage = firstDrinkCard.querySelector("img")?.getAttribute("src");
     const recommendedDrink = catalog.find((category) => category.id === "bebidas")!.products.find((product) => product.img === drinkImage)!;
-    fireEvent.click(drinkCards[0]);
+    fireEvent.click(drinkCards[0]!);
 
     expect(screen.getByTestId("recommended-cart-items").textContent).toContain(recommendedDrink.id);
     expect(within(recommendations).queryByText("Bebidas para acompañar")).not.toBeInTheDocument();
