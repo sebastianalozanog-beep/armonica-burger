@@ -41,7 +41,7 @@ describe("estadísticas administrativas", () => {
 
     expect(stats.dailySales).toHaveLength(7);
     expect(stats.dailySales.at(-1)).toMatchObject({ date: "2026-11-04", amount: 50000 });
-    expect(stats.dailySales[0].date).toBe("2026-10-29");
+    expect(stats.dailySales[0]!.date).toBe("2026-10-29");
     expect(stats.peakHours).toContainEqual({ hour: 19, label: "19:00–19:59", count: 2 });
     expect(stats.peakHours).not.toContainEqual(expect.objectContaining({ hour: 10 }));
     expect(stats.peakHours.some((period) => period.hour === 0)).toBe(true);

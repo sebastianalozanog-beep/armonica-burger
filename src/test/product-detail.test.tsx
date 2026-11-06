@@ -75,7 +75,7 @@ describe("detalle de productos", () => {
 
   it("muestra las dos acciones para hamburguesas y respeta sus flujos existentes", async () => {
     renderCatalog();
-    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
+    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
 
     fireEvent.click(productImageButton(burger.id));
     let dialog = await screen.findByRole("dialog", { name: burger.name });
@@ -96,7 +96,7 @@ describe("detalle de productos", () => {
 
   it("añade un producto de acción directa desde su detalle y presenta recomendaciones", async () => {
     renderCatalog();
-    const patacon = catalog.find((category) => category.id === "patacones")!.products[1];
+    const patacon = catalog.find((category) => category.id === "patacones")!.products[1]!;
 
     fireEvent.click(productImageButton(patacon.id));
     const dialog = await screen.findByRole("dialog", { name: patacon.name });
@@ -112,7 +112,7 @@ describe("detalle de productos", () => {
 
   it("ofrece personalización para perros calientes y permite cerrar con X o fuera del modal", async () => {
     renderCatalog();
-    const hotDog = catalog.find((category) => category.id === "perritos")!.products[0];
+    const hotDog = catalog.find((category) => category.id === "perritos")!.products[0]!;
 
     fireEvent.click(productImageButton(hotDog.id));
     let dialog = await screen.findByRole("dialog", { name: hotDog.name });
@@ -138,7 +138,7 @@ describe("detalle de productos", () => {
 
   it("permite abrir y añadir una bebida desde el panel de recomendaciones", async () => {
     renderCatalog();
-    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
+    const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
     fireEvent.click(productImageButton(burger.id));
     const burgerDialog = await screen.findByRole("dialog", { name: burger.name });
     fireEvent.click(within(burgerDialog).getByRole("button", { name: "AÑADIR" }));
@@ -146,7 +146,7 @@ describe("detalle de productos", () => {
     const recommendations = await screen.findByRole("region", { name: "Bebidas para acompañar" });
     const firstRecommended = within(recommendations).getAllByRole("button", {
       name: /^Ver detalle de /,
-    })[0];
+    })[0]!;
     const drinkImage = firstRecommended.querySelector("img")?.getAttribute("src");
     const recommendedDrink = catalog
       .find((category) => category.id === "bebidas")!
