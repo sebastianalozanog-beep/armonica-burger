@@ -673,7 +673,7 @@ a {
     left: 12px;
     max-width: calc(100% - 24px);
     padding: 5px 8px;
-    background: var(--ab-olive);
+    background: #526447;
     color: var(--ab-cream);
     font-size: 9px;
     font-weight: 800;
@@ -815,30 +815,39 @@ a {
 }
 
 .variant-picker button {
-    min-width: 0;
-    height: auto;
-    min-height: 38px;
-    padding: 7px;
-    background: var(--ab-cream);
-    border: 1px solid var(--ab-line);
-    border-radius: 3px;
-    color: var(--ab-ink);
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0;
-    line-height: 1.4;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-    opacity: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px;
+  background: #f5efe4;
+  border: 1px solid #526447;
+  border-radius: 5px;
+  color: #211f1b !important;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  opacity: 1 !important;
 }
 
-.variant-picker button:hover { border-color: var(--ab-olive); }
+.variant-picker button:hover {
+  background: #e8e2d5;
+  border-color: #526447;
+}
+
 .variant-picker button.active {
-    background: var(--ab-olive);
-    color: var(--ab-cream);
-    border-color: var(--ab-olive);
+  background: #526447;
+  color: #fff !important;
+  border-color: #526447;
+  opacity: 1 !important;
+}
+
+.variant-picker button:disabled {
+  opacity: 1 !important;
+  color: #211f1b !important;
+  -webkit-text-fill-color: #211f1b;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -863,6 +872,37 @@ a {
 .category-dark .category-heading > p {
     color: #c3b9ab;
 }
+
+
+/* TARJETAS OSCURAS EN CATEGORÍAS SELECCIONADAS */
+
+.category-dark .product-card {
+    background: #454545;
+    color: #f7f1e7;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.category-dark .product-image {
+    background: #596052;
+    color: #f7f1e7;
+}
+
+.category-dark .product-title-row h4 {
+    color: #fffdf8;
+}
+
+.category-dark .product-price {
+    color: #b9c9ad;
+}
+
+.category-dark .product-info > p {
+    color: #e2ded6;
+}
+
+.category-dark .product-info .product-note {
+    color: #b9c9ad;
+}
+
 
 /* TOPPINGS */
 
@@ -1225,6 +1265,8 @@ a {
         max-width: calc(100% - 14px);
         padding: 4px 6px;
         font-size: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+color: #ffffff;
     }
 
     .variant-picker {
