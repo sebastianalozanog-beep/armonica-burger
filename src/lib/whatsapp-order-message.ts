@@ -3,12 +3,12 @@ import { formatOrderNumber } from "@/lib/order-rules";
 
 export type WhatsAppOrderItem = {
   name: string;
-  variantLabel?: string;
+  variantLabel?: string | undefined;
   qty: number;
   basePrice: number;
   unitPrice: number;
-  removed?: string[];
-  toppings?: { name: string; price: number; qty: number }[];
+  removed?: string[] | undefined;
+  toppings?: { name: string; price: number; qty: number }[] | undefined;
 };
 
 export type WhatsAppOrderDetails = {

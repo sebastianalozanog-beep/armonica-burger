@@ -6,11 +6,11 @@ import { formatPrice, type Product } from "@/data/catalog";
 type ProductDetailDialogProps = {
   product: Product;
   price: number;
-  variantLabel?: string;
+  variantLabel?: string | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd?: () => void;
-  onCustomize?: () => void;
+  onAdd?: (() => void) | undefined;
+  onCustomize?: (() => void) | undefined;
 };
 
 export function ProductDetailDialog({

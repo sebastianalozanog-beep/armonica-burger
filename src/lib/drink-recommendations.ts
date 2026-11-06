@@ -11,10 +11,11 @@ export function selectRecommendedDrinks(
 
   for (let index = 0; index < count; index += 1) {
     const randomIndex = index + Math.floor(random() * (selection.length - index));
-    [selection[index], selection[randomIndex]] = [
-      selection[randomIndex],
-      selection[index],
-    ];
+    const current = selection[index];
+    const picked = selection[randomIndex];
+    if (current === undefined || picked === undefined) continue;
+    selection[index] = picked;
+    selection[randomIndex] = current;
   }
 
   return selection.slice(0, count);

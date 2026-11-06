@@ -26,7 +26,7 @@ type OrderFailureStage = "products-query" | "item-validation" | "order-rpc" | "o
 
 function safeErrorDetails(error: unknown, privateValues: string[]) {
   const errorRecord = typeof error === "object" && error !== null ? error as Record<string, unknown> : {};
-  const raw = error instanceof Error ? error.message : typeof errorRecord.message === "string" ? errorRecord.message : String(error);
+  const raw = error instanceof Error ? error.message : typeof errorRecord["message"] === "string" ? errorRecord["message"] : String(error);
   const message = privateValues.filter((value) => value.length > 0)
     .reduce((safe, value) => safe.split(value).join("[redacted]"), raw);
   const code = typeof error === "object" && error !== null && "code" in error

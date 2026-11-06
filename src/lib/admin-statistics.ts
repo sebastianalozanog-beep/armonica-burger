@@ -88,8 +88,8 @@ function getItemDetails(value: unknown): { name?: string; qty?: number } | null 
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const details = value as Record<string, unknown>;
   return {
-    ...(typeof details.name === "string" ? { name: details.name } : {}),
-    ...(typeof details.qty === "number" ? { qty: details.qty } : {}),
+    ...(typeof details["name"] === "string" ? { name: details["name"] } : {}),
+    ...(typeof details["qty"] === "number" ? { qty: details["qty"] } : {}),
   };
 }
 
@@ -133,7 +133,7 @@ export function calculateAdminStatistics(
     const current = productTotals.get(item.product_id);
     productTotals.set(item.product_id, {
       productId: item.product_id,
-      name: current?.name ?? details.name ?? item.product_id,
+      name: current?.name ?? details?.name ?? item.product_id,
       quantity: (current?.quantity ?? 0) + quantity,
     });
   }

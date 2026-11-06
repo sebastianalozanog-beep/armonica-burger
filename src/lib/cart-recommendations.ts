@@ -65,7 +65,7 @@ export function getCartRecommendations(
   const complementAlternatives = complements.filter((product) => !recentlySuggestedIds.includes(product.id));
   const complementPool = complementAlternatives.length ? complementAlternatives : complements;
   const complement = complementPool.length
-    ? complementPool[Math.floor(random() * complementPool.length)]
+    ? (complementPool[Math.floor(random() * complementPool.length)] ?? null)
     : null;
 
   if (!drinks.length && !complement) return null;
