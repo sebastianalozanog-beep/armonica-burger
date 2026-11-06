@@ -3,7 +3,7 @@ import { Fragment, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCatalog } from "@/lib/commerce.functions";
-import { OrderStatus } from "@/components/OrderStatus";
+
 import { DrinkRecommendations } from "@/components/DrinkRecommendations";
 import { BurgerCustomizer } from "@/components/BurgerCustomizer";
 import { ProductDetailDialog } from "@/components/ProductDetailDialog";
@@ -692,7 +692,7 @@ function Page() {
           </p>
         </section>
 
-        <OrderStatus />
+      
         <CatalogCategories categories={live.categories} />
 
         <section className="location-section" id="ubicacion">
