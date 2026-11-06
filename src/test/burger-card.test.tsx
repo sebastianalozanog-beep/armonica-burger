@@ -5,7 +5,7 @@ import { CatalogCategories } from "@/routes/index";
 import { catalog, extras } from "@/data/catalog";
 import { CartProvider, useCart } from "@/lib/cart";
 
-const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0];
+const burger = catalog.find((category) => category.id === "hamburguesas")!.products[0]!;
 
 function CartContents() {
   const { items } = useCart();
@@ -106,7 +106,7 @@ describe("acciones de tarjetas de hamburguesas", () => {
       .getAllByRole("img")
       .map((image) => image.getAttribute("src"));
 
-    const supreme = catalog.find((category) => category.id === "patacones")!.products[0];
+    const supreme = catalog.find((category) => category.id === "patacones")!.products[0]!;
     const supremeCard = screen.getByRole("heading", { name: supreme.name }).closest("article")!;
     fireEvent.click(within(supremeCard).getByRole("button", { name: /AGREGAR/i }));
 
@@ -129,7 +129,7 @@ describe("acciones de tarjetas de hamburguesas", () => {
     fireEvent.click(within(burgerCard).getByRole("button", { name: /AÑADIR/i }));
     expect(await screen.findByRole("region", { name: "Bebidas para acompañar" })).toBeInTheDocument();
 
-    const drink = catalog.find((category) => category.id === "bebidas")!.products[0];
+    const drink = catalog.find((category) => category.id === "bebidas")!.products[0]!;
     const drinkCard = Array.from(screen.getAllByRole("heading", { name: drink.name }))
       .map((heading) => heading.closest("article"))
       .find((article) => article?.querySelector("img")?.getAttribute("src") === drink.img)!;
