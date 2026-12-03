@@ -40,8 +40,11 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
   const save = useServerFn(saveOrder);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [pending, setPending] = useState<{requestId:string;token:string;fingerprint:string}|null>(null);
-  const [whatsappUrl,setWhatsappUrl] = useState("");
+  const [pending, setPending] = useState<{
+    requestId: string;
+    token: string;
+    fingerprint: string;
+  } | null>(null);
 
   const deliveryFee = useMemo(() => {
     if (delivery !== "domicilio") return null;
@@ -54,7 +57,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
   const continueShopping = (categoryId = "menu") => {
     setOpen(false);
     window.setTimeout(() => {
-      document.getElementById(categoryId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById(categoryId)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 100);
   };
 
@@ -64,9 +69,13 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
     const next: FormErrors = {};
 
     if (!name.trim()) next.name = "Escribe tu nombre";
+
     const phoneDigits = phone.replace(/\D/g, "");
+
     if (!phone.trim()) next.phone = "Escribe tu teléfono";
-    else if (phoneDigits.length < 7 || phoneDigits.length > 15) next.phone = "Ingresa un teléfono válido (de 7 a 15 dígitos)";
+    else if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      next.phone = "Ingresa un teléfono válido (de 7 a 15 dígitos)";
+    }
 
     if (delivery === "domicilio") {
       if (!address.trim()) next.address = "Escribe la dirección";
@@ -80,21 +89,64 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
 
   const sendOrder = async () => {
     if (items.length === 0 || !validate()) return;
+
     setSaving(true);
     setSaveError("");
-    setWhatsappUrl("");
-    const fingerprint=JSON.stringify({items,name,phone,delivery,address,neighborhood,payment});
-    const credentials=pending?.fingerprint===fingerprint?pending:{requestId:crypto.randomUUID(),token:crypto.randomUUID()+crypto.randomUUID(),fingerprint};
+
+    const fingerprint = JSON.stringify({
+      items,
+      name,
+      phone,
+      delivery,
+      address,
+      neighborhood,
+      payment,
+    });
+
+    const credentials =
+      pending?.fingerprint === fingerprint
+        ? pending
+        : {
+            requestId: crypto.randomUUID(),
+            token: crypto.randomUUID() + crypto.randomUUID(),
+            fingerprint,
+          };
+
     setPending(credentials);
-    const orderAddress = delivery === "domicilio" ? address.trim() : "";
-    const orderNeighborhood = delivery === "domicilio" ? neighborhood.trim() : "";
+
+    const orderAddress =
+      delivery === "domicilio" ? address.trim() : "";
+
+    const orderNeighborhood =
+      delivery === "domicilio" ? neighborhood.trim() : "";
 
     try {
       const { followUp: url } = await runOrderSubmission(
-        () => save({data:{...credentials,name:name.trim(),phone:phone.trim(),delivery,address:orderAddress,neighborhood:orderNeighborhood,payment,items}}),
+        () =>
+          save({
+            data: {
+              ...credentials,
+              name: name.trim(),
+              phone: phone.trim(),
+              delivery,
+              address: orderAddress,
+              neighborhood: orderNeighborhood,
+              payment,
+              items,
+            },
+          }),
         (result) => {
-          localStorage.setItem('armonica-last-order',JSON.stringify({id:result.id,token:credentials.token,orderNumber:result.orderNumber}));
-          window.dispatchEvent(new Event('armonica-order'));
+          localStorage.setItem(
+            "armonica-last-order",
+            JSON.stringify({
+              id: result.id,
+              token: credentials.token,
+              orderNumber: result.orderNumber,
+            }),
+          );
+
+          window.dispatchEvent(new Event("armonica-order"));
+
           const message = buildWhatsAppMessage({
             orderNumber: result.orderNumber,
             name: name.trim(),
@@ -103,32 +155,42 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
             address: orderAddress,
             neighborhood: orderNeighborhood,
             payment,
-            items:result.items,
-            subtotal:result.subtotal,
+            items: result.items,
+            subtotal: result.subtotal,
             deliveryFee,
           });
+
           return buildWhatsAppUrl(message, WHATSAPP_NUMBER);
         },
       );
-      setWhatsappUrl(url);
+
+      // Abre WhatsApp en la misma pestaña después de registrar el pedido.
+      window.location.assign(url);
     } catch (error) {
-      const submissionError = error instanceof OrderSubmissionError ? error : null;
+      const submissionError =
+        error instanceof OrderSubmissionError ? error : null;
+
       const phase = submissionError?.phase ?? "registration";
       const cause = submissionError?.cause ?? error;
+
       console.error("[order-flow] submission failed", {
         phase,
-        orderWasRegistered: submissionError?.orderWasRegistered ?? false,
-        errorName: cause instanceof Error ? cause.name : "UnknownError",
+        orderWasRegistered:
+          submissionError?.orderWasRegistered ?? false,
+        errorName:
+          cause instanceof Error ? cause.name : "UnknownError",
       });
+
       setSaveError(
         phase === "post-registration"
-          ? "El pedido sí quedó registrado, pero no pudimos preparar WhatsApp. Pulsa ‘REGISTRAR PEDIDO’ para reintentar."
+          ? "El pedido sí quedó registrado, pero no pudimos abrir WhatsApp. Intenta nuevamente."
           : "No se pudo registrar el pedido. Revisa los datos e intenta nuevamente.",
       );
     } finally {
       setSaving(false);
     }
   };
+
   return (
     <div
       className="cart-root"
@@ -145,7 +207,8 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
       <aside className="cart-drawer">
         <header className="cart-header">
           <h3>
-            TU PEDIDO <span>({items.reduce((a, i) => a + i.qty, 0)})</span>
+            TU PEDIDO{" "}
+            <span>({items.reduce((a, i) => a + i.qty, 0)})</span>
           </h3>
 
           <button
@@ -160,10 +223,18 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
         <div className="cart-body">
           {items.length === 0 ? (
             <div className="cart-empty-state">
-              <span className="cart-empty-icon"><ImageIcon aria-hidden="true" /></span>
+              <span className="cart-empty-icon">
+                <ImageIcon aria-hidden="true" />
+              </span>
+
               <h4>Tu pedido empieza aquí</h4>
               <p>Explora el menú y agrega algo rico para continuar.</p>
-              <Button variant="outline" className="mt-3 min-h-11 rounded-xl" onClick={() => continueShopping()}>
+
+              <Button
+                variant="outline"
+                className="mt-3 min-h-11 rounded-xl"
+                onClick={() => continueShopping()}
+              >
                 SEGUIR COMPRANDO
               </Button>
             </div>
@@ -175,7 +246,11 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                     <div className="cart-item-product">
                       <div className="cart-item-image">
                         {item.img ? (
-                          <img src={item.img} alt={item.name} loading="lazy" />
+                          <img
+                            src={item.img}
+                            alt={item.name}
+                            loading="lazy"
+                          />
                         ) : (
                           <span aria-hidden="true">
                             <ImageIcon />
@@ -192,34 +267,60 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                                 <em> · {item.variantLabel}</em>
                               )}
                             </strong>
-                            <span className={`cart-item-type${item.toppings !== undefined || item.removed?.length ? " is-customized" : ""}`}>
-                              {item.toppings !== undefined || item.removed?.length ? "PERSONALIZADO" : "DIRECTO"}
+
+                            <span
+                              className={`cart-item-type${
+                                item.toppings !== undefined ||
+                                item.removed?.length
+                                  ? " is-customized"
+                                  : ""
+                              }`}
+                            >
+                              {item.toppings !== undefined ||
+                              item.removed?.length
+                                ? "PERSONALIZADO"
+                                : "DIRECTO"}
                             </span>
                           </div>
-                          <span className="cart-item-unit">{formatPrice(item.unitPrice)} c/u</span>
+
+                          <span className="cart-item-unit">
+                            {formatPrice(item.unitPrice)} c/u
+                          </span>
                         </div>
 
-                        {item.removed?.length ? <small>Sin: {item.removed.join(", ")}</small> : null}
+                        {item.removed?.length ? (
+                          <small>
+                            Sin: {item.removed.join(", ")}
+                          </small>
+                        ) : null}
 
-                        {item.toppings && item.toppings.length > 0 && (
-                          <div className="cart-item-toppings">
-                              {item.toppings.length > 0 && <small>Ingredientes adicionales:</small>}
-
-                            {item.toppings.map((topping) => (
-                              <small key={topping.id}>
-                                {topping.qty}x {topping.name} (+
-                                {formatPrice(topping.price * topping.qty)})
+                        {item.toppings &&
+                          item.toppings.length > 0 && (
+                            <div className="cart-item-toppings">
+                              <small>
+                                Ingredientes adicionales:
                               </small>
-                            ))}
-                          </div>
-                        )}
+
+                              {item.toppings.map((topping) => (
+                                <small key={topping.id}>
+                                  {topping.qty}x {topping.name} (+
+                                  {formatPrice(
+                                    topping.price * topping.qty,
+                                  )}
+                                  )
+                                </small>
+                              ))}
+                            </div>
+                          )}
                       </div>
                     </div>
 
                     <div className="cart-item-controls">
                       <div className="qty-stepper">
                         <button
-                          onClick={() => setQty(item.key, item.qty - 1)}
+                          onClick={() =>
+                            setQty(item.key, item.qty - 1)
+                          }
                           aria-label={`Quitar una unidad de ${item.name}`}
                         >
                           −
@@ -228,7 +329,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                         <span>{item.qty}</span>
 
                         <button
-                          onClick={() => setQty(item.key, item.qty + 1)}
+                          onClick={() =>
+                            setQty(item.key, item.qty + 1)
+                          }
                           aria-label={`Agregar una unidad de ${item.name}`}
                         >
                           +
@@ -261,7 +364,12 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                 onAdd={addItem}
                 onMoreOptions={continueShopping}
               />
-              <button type="button" className="cart-continue-shopping" onClick={() => continueShopping()}>
+
+              <button
+                type="button"
+                className="cart-continue-shopping"
+                onClick={() => continueShopping()}
+              >
                 SEGUIR COMPRANDO
               </button>
 
@@ -274,21 +382,39 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                   aria-label="Tipo de entrega"
                 >
                   <button
-                    className={delivery === "domicilio" ? "active" : ""}
+                    className={
+                      delivery === "domicilio" ? "active" : ""
+                    }
                     type="button"
                     role="radio"
                     aria-checked={delivery === "domicilio"}
-                    onClick={() => { setDelivery("domicilio"); setErrors((current) => ({ ...current, address: undefined, neighborhood: undefined })); }}
+                    onClick={() => {
+                      setDelivery("domicilio");
+                      setErrors((current) => ({
+                        ...current,
+                        address: undefined,
+                        neighborhood: undefined,
+                      }));
+                    }}
                   >
                     DOMICILIO
                   </button>
 
                   <button
-                    className={delivery === "recogida" ? "active" : ""}
+                    className={
+                      delivery === "recogida" ? "active" : ""
+                    }
                     type="button"
                     role="radio"
                     aria-checked={delivery === "recogida"}
-                    onClick={() => { setDelivery("recogida"); setErrors((current) => ({ ...current, address: undefined, neighborhood: undefined })); }}
+                    onClick={() => {
+                      setDelivery("recogida");
+                      setErrors((current) => ({
+                        ...current,
+                        address: undefined,
+                        neighborhood: undefined,
+                      }));
+                    }}
                   >
                     RECOGIDA EN EL LOCAL
                   </button>
@@ -306,7 +432,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                   />
 
                   {errors.name && (
-                    <small className="field-error">{errors.name}</small>
+                    <small className="field-error">
+                      {errors.name}
+                    </small>
                   )}
                 </label>
 
@@ -322,7 +450,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                   />
 
                   {errors.phone && (
-                    <small className="field-error">{errors.phone}</small>
+                    <small className="field-error">
+                      {errors.phone}
+                    </small>
                   )}
                 </label>
 
@@ -334,7 +464,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                       <input
                         type="text"
                         value={address}
-                        onChange={(e) => setAddress(e.target.value)}
+                        onChange={(e) =>
+                          setAddress(e.target.value)
+                        }
                         placeholder="Calle 10 # 5-20"
                         autoComplete="street-address"
                       />
@@ -352,7 +484,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                       <input
                         type="text"
                         value={neighborhood}
-                        onChange={(e) => setNeighborhood(e.target.value)}
+                        onChange={(e) =>
+                          setNeighborhood(e.target.value)
+                        }
                         placeholder="Tu barrio"
                       />
 
@@ -376,7 +510,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
                     {PAYMENT_METHODS.map((method) => (
                       <button
                         key={method}
-                        className={payment === method ? "active" : ""}
+                        className={
+                          payment === method ? "active" : ""
+                        }
                         type="button"
                         role="radio"
                         aria-checked={payment === method}
@@ -401,7 +537,9 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
 
                     <strong
                       className={
-                        deliveryFee === null ? "summary-pending" : ""
+                        deliveryFee === null
+                          ? "summary-pending"
+                          : ""
                       }
                     >
                       {deliveryFee === null
@@ -428,17 +566,24 @@ export function CartDrawer({ categories = [] }: { categories?: Category[] }) {
 
         {items.length > 0 && (
           <footer className="cart-footer">
-            <Button className="whatsapp-button" disabled={saving} onClick={()=>void sendOrder()}>
-              {saving?'REGISTRANDO…':'REGISTRAR PEDIDO'} <span>↗</span>
+            <Button
+              className="whatsapp-button"
+              disabled={saving}
+              onClick={() => void sendOrder()}
+            >
+              {saving
+                ? "REGISTRANDO PEDIDO…"
+                : "CONFIRMAR Y ENVIAR POR WHATSAPP"}
+              <span>↗</span>
             </Button>
-            {whatsappUrl&&<>
-              <p role="status">Pedido registrado. El mensaje está listo y pendiente de que lo envíes por WhatsApp.</p>
-              <a className="whatsapp-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">ABRIR WHATSAPP ↗</a>
-            </>}
-            {saveError&&<p role="alert">{saveError}</p>}
+
+            {saveError && (
+              <p role="alert">{saveError}</p>
+            )}
 
             <small>
-              {whatsappUrl ? "WhatsApp no envía el mensaje automáticamente; revísalo y envíalo desde la aplicación." : "Al registrar el pedido, podrás revisar y enviar el mensaje desde WhatsApp."}
+              Al confirmar, el pedido se guardará y se abrirá
+              WhatsApp con el mensaje listo para enviar.
             </small>
           </footer>
         )}
