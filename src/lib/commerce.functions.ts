@@ -1,4 +1,3 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -362,6 +361,7 @@ export const cancelOrder = createServerFn({ method: "POST" })
 export const getAdminData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // 1. Verificar el rol usando la sesión autenticada del usuario.
     const {
       data: allowed,
       error: roleError,
@@ -389,33 +389,34 @@ export const getAdminData = createServerFn({ method: "POST" })
       );
     }
 
+    // 2. Consultar los datos administrativos después de validar el rol.
+    const { supabaseAdmin } = await import(
+      "@/integrations/supabase/client.server"
+    );
+
     const [products, categories, orders, items, requests] =
       await Promise.all([
-        context.supabase
+        supabaseAdmin
           .from("products")
           .select("*")
           .eq("deleted", false)
           .order("position"),
 
-        context.supabase
+        supabaseAdmin
           .from("categories")
           .select("*")
           .order("position"),
 
-        context.supabase
+        supabaseAdmin
           .from("orders")
           .select(
             "id,order_number,customer_name,phone,delivery,address,neighborhood,payment,subtotal,status,created_at"
           )
           .order("created_at", { ascending: false }),
 
-        context.supabase
-          .from("order_items")
-          .select("*"),
+        supabaseAdmin.from("order_items").select("*"),
 
-        context.supabase
-          .from("cancellation_requests")
-          .select("*"),
+        supabaseAdmin.from("cancellation_requests").select("*"),
       ]);
 
     const failures = [
@@ -423,10 +424,7 @@ export const getAdminData = createServerFn({ method: "POST" })
       { table: "categories", error: categories.error },
       { table: "orders", error: orders.error },
       { table: "order_items", error: items.error },
-      {
-        table: "cancellation_requests",
-        error: requests.error,
-      },
+      { table: "cancellation_requests", error: requests.error },
     ].filter((result) => result.error !== null);
 
     if (failures.length > 0) {
