@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "9100E-sJEiQxM_vMGsvk8dpPV9jf9ls1tkaojSnSDFk" },
       { title: "Armónica Burguer" },
       { name: "description", content: "Armónica Burguer · Ibagué, Colombia. Burgers done different." },
       { property: "og:title", content: "Armónica Burguer" },
