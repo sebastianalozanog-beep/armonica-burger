@@ -1,26 +1,35 @@
-# Armonica Burguer
+# Armónica Burger 🍔
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+Sitio web desarrollado para Armónica Burger, un establecimiento gastronómico en Ibagué, Colombia.
 
-This project was built with [Lovable](https://lovable.dev).
+## Sobre el proyecto
 
-**Live app**: https://armonica-burguer.lovable.app
+Este proyecto consiste en el desarrollo de una plataforma web para presentar la marca, mostrar su oferta gastronómica y facilitar el contacto con sus clientes.
 
-## Build with Lovable
+## Tecnologías utilizadas
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/665ca6aa-df4c-42bb-96f1-eb1e47f84ce2).
+- React
+- TypeScript
+- CSS
+- Vite
+- Supabase
+- Git y GitHub
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Funcionalidades
 
-## Development
+- Presentación de la marca.
+- Catálogo de productos.
+- Diseño adaptable a dispositivos móviles.
+- Navegación entre secciones.
+- Integración de servicios para la gestión del proyecto.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Demo
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+Visita el sitio web:
+
+https://armonicaburguer.com/
+
+## Autor
+
+Sebastián Lozano  
+Estudiante de Ingeniería Electrónica | Desarrollo Web
